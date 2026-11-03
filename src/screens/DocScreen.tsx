@@ -8,24 +8,135 @@ import { useApp } from '../context/AppContext';
 import { Header, IconButton, PrimaryButton } from '../components/ui';
 import { ALL_PAGES, Block, getPage } from '../data/docs';
 
-function CodeBlock({ code }: { code: string }) {
+function FormattedText({ text, style }: { text: string; style?: any }) {
+  const { c, fs } = useApp();
+
+  const tokens = React.useMemo(() => {
+    const parts: { t: 'text' | 'bold' | 'code' | 'link'; str: string; href?: string }[] = [];
+    const regex = /(\*\*[^*]+\*\*|`[^`]+`|\[[^\]]+\]\([^)]+\))/g;
+    let lastIndex = 0;
+    let match: RegExpExecArray | null;
+
+    while ((match = regex.exec(text)) !== null) {
+      if (match.index > lastIndex) {
+        parts.push({ t: 'text', str: text.slice(lastIndex, match.index) });
+      }
+      const raw = match[0];
+      if (raw.startsWith('**') && raw.endsWith('**')) {
+        parts.push({ t: 'bold', str: raw.slice(2, -2) });
+      } else if (raw.startsWith('`') && raw.endsWith('`')) {
+        parts.push({ t: 'code', str: raw.slice(1, -1) });
+      } else if (raw.startsWith('[')) {
+        const linkMatch = raw.match(/\[([^\]]+)\]\(([^)]+)\)/);
+        if (linkMatch) {
+          parts.push({ t: 'link', str: linkMatch[1], href: linkMatch[2] });
+        } else {
+          parts.push({ t: 'text', str: raw });
+        }
+      }
+      lastIndex = regex.lastIndex;
+    }
+    if (lastIndex < text.length) {
+      parts.push({ t: 'text', str: text.slice(lastIndex) });
+    }
+    return parts;
+  }, [text]);
+
+  return (
+    <Text style={style}>
+      {tokens.map((tok, idx) => {
+        if (tok.t === 'bold') {
+          return (
+            <Text key={idx} style={{ fontWeight: '800', color: c.text }}>
+              {tok.str}
+            </Text>
+          );
+        }
+        if (tok.t === 'code') {
+          return (
+            <Text
+              key={idx}
+              style={{
+                fontFamily: Platform.select({ ios: 'Menlo', default: 'monospace' }),
+                backgroundColor: c.surface2,
+                color: c.red,
+                fontSize: Math.round((style?.fontSize || fs(15)) * 0.9),
+                fontWeight: '600',
+              }}
+            >
+              {' '}{tok.str}{' '}
+            </Text>
+          );
+        }
+        if (tok.t === 'link') {
+          return (
+            <Text key={idx} style={{ color: c.red, fontWeight: '700', textDecorationLine: 'underline' }}>
+              {tok.str}
+            </Text>
+          );
+        }
+        return <Text key={idx}>{tok.str}</Text>;
+      })}
+    </Text>
+  );
+}
+
+function CodeBlock({ code, filename, lang }: { code: string; filename?: string; lang?: string }) {
   const { c, fs } = useApp();
   const [copied, setCopied] = React.useState(false);
+
   return (
-    <View style={{ backgroundColor: c.code, borderRadius: 12, padding: 14, marginVertical: 10 }}>
-      <Pressable
-        hitSlop={10}
-        style={{ position: 'absolute', right: 10, top: 10, zIndex: 1 }}
-        onPress={async () => {
-          await Clipboard.setStringAsync(code);
-          setCopied(true);
-          setTimeout(() => setCopied(false), 1500);
+    <View style={{ backgroundColor: c.code, borderRadius: 12, marginVertical: 10, borderWidth: 1, borderColor: c.border, overflow: 'hidden' }}>
+      <View
+        style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          paddingHorizontal: 12,
+          paddingVertical: 8,
+          backgroundColor: '#00000030',
+          borderBottomWidth: 1,
+          borderBottomColor: c.border,
         }}
       >
-        <Ionicons name={copied ? 'checkmark' : 'copy-outline'} size={18} color={copied ? '#22C55E' : '#A1A1AA'} />
-      </Pressable>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-        <Text style={{ color: '#F4F4F5', fontFamily: Platform.select({ ios: 'Menlo', default: 'monospace' }), fontSize: fs(13), paddingRight: 28, lineHeight: fs(19) }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flex: 1, paddingRight: 8 }}>
+          <Ionicons name="code-slash" size={14} color={c.red} />
+          <Text
+            numberOfLines={1}
+            style={{
+              color: '#E4E4E7',
+              fontSize: fs(12),
+              fontWeight: '700',
+              fontFamily: Platform.select({ ios: 'Menlo', default: 'monospace' }),
+            }}
+          >
+            {filename || lang || 'TypeScript'}
+          </Text>
+        </View>
+        <Pressable
+          hitSlop={10}
+          onPress={async () => {
+            await Clipboard.setStringAsync(code);
+            setCopied(true);
+            setTimeout(() => setCopied(false), 1500);
+          }}
+          style={{ flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#FFFFFF12', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 6 }}
+        >
+          <Ionicons name={copied ? 'checkmark' : 'copy-outline'} size={14} color={copied ? '#22C55E' : '#A1A1AA'} />
+          <Text style={{ color: copied ? '#22C55E' : '#A1A1AA', fontSize: fs(11), fontWeight: '600' }}>
+            {copied ? 'Copied' : 'Copy'}
+          </Text>
+        </Pressable>
+      </View>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ padding: 14 }}>
+        <Text
+          style={{
+            color: '#F4F4F5',
+            fontFamily: Platform.select({ ios: 'Menlo', default: 'monospace' }),
+            fontSize: fs(13),
+            lineHeight: fs(20),
+          }}
+        >
           {code}
         </Text>
       </ScrollView>
@@ -33,25 +144,92 @@ function CodeBlock({ code }: { code: string }) {
   );
 }
 
+function CalloutBlock({ kind, text }: { kind?: 'info' | 'warning' | 'tip'; text: string }) {
+  const { c, fs } = useApp();
+  const isWarning = kind === 'warning';
+  const accentColor = isWarning ? '#F59E0B' : c.red;
+  const bgColor = isWarning ? '#F59E0B12' : (c.hero || '#E0234E12');
+  const icon = isWarning ? 'warning' : 'information-circle';
+  const label = isWarning ? 'Warning' : 'Hint';
+
+  return (
+    <View style={{ backgroundColor: bgColor, borderLeftWidth: 4, borderLeftColor: accentColor, borderRadius: 10, padding: 14, marginVertical: 10, gap: 6 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+        <Ionicons name={icon} size={18} color={accentColor} />
+        <Text style={{ color: accentColor, fontWeight: '800', fontSize: fs(13), textTransform: 'uppercase', letterSpacing: 0.5 }}>
+          {label}
+        </Text>
+      </View>
+      <FormattedText text={text} style={{ color: c.text, fontSize: fs(15), lineHeight: fs(22) }} />
+    </View>
+  );
+}
+
+function TableBlock({ headers, rows }: { headers: string[]; rows: string[][] }) {
+  const { c, fs } = useApp();
+
+  return (
+    <View style={{ marginVertical: 12, borderRadius: 10, borderWidth: 1, borderColor: c.border, overflow: 'hidden' }}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={true}>
+        <View>
+          <View style={{ flexDirection: 'row', backgroundColor: c.surface, borderBottomWidth: 1, borderBottomColor: c.border }}>
+            {headers.map((h, i) => (
+              <View key={i} style={{ minWidth: 120, padding: 12, borderRightWidth: i < headers.length - 1 ? 1 : 0, borderRightColor: c.border }}>
+                <Text style={{ color: c.text, fontWeight: '800', fontSize: fs(13) }}>{h}</Text>
+              </View>
+            ))}
+          </View>
+          {rows.map((row, rIdx) => (
+            <View
+              key={rIdx}
+              style={{
+                flexDirection: 'row',
+                backgroundColor: rIdx % 2 === 0 ? 'transparent' : c.surface2 + '40',
+                borderBottomWidth: rIdx < rows.length - 1 ? 1 : 0,
+                borderBottomColor: c.border,
+              }}
+            >
+              {row.map((cell, cIdx) => (
+                <View key={cIdx} style={{ minWidth: 120, padding: 12, borderRightWidth: cIdx < row.length - 1 ? 1 : 0, borderRightColor: c.border }}>
+                  <FormattedText text={cell} style={{ color: c.text, fontSize: fs(13), lineHeight: fs(18) }} />
+                </View>
+              ))}
+            </View>
+          ))}
+        </View>
+      </ScrollView>
+    </View>
+  );
+}
+
+function HeadingBlock({ text, level = 2 }: { text: string; level?: number }) {
+  const { c, fs } = useApp();
+  const fontSize = level === 1 ? fs(24) : level === 2 ? fs(20) : level === 3 ? fs(18) : fs(16);
+  const marginTop = level <= 2 ? 24 : 16;
+
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop, marginBottom: 8 }}>
+      <View style={{ width: 4, height: fontSize * 0.9, backgroundColor: c.red, borderRadius: 2 }} />
+      <Text style={{ color: c.text, fontSize, fontWeight: '800', flex: 1 }}>{text}</Text>
+    </View>
+  );
+}
+
 function Render({ b }: { b: Block }) {
   const { c, fs } = useApp();
+
   switch (b.t) {
     case 'h':
-      return (
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 22, marginBottom: 6 }}>
-          <View style={{ width: 4, height: fs(22), backgroundColor: c.red, borderRadius: 2 }} />
-          <Text style={{ color: c.text, fontSize: fs(20), fontWeight: '800', flex: 1 }}>{b.text}</Text>
-        </View>
-      );
+      return <HeadingBlock text={b.text} level={b.level} />;
     case 'p':
-      return <Text style={{ color: c.text, fontSize: fs(16), lineHeight: fs(24), marginVertical: 6 }}>{b.text}</Text>;
+      return <FormattedText text={b.text} style={{ color: c.text, fontSize: fs(16), lineHeight: fs(24), marginVertical: 6 }} />;
     case 'check':
       return (
         <View style={{ gap: 10, marginVertical: 8 }}>
           {b.items.map((i) => (
             <View key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
               <Ionicons name="checkmark-circle" size={22} color={c.red} />
-              <Text style={{ color: c.text, fontSize: fs(16) }}>{i}</Text>
+              <FormattedText text={i} style={{ color: c.text, fontSize: fs(16), flex: 1 }} />
             </View>
           ))}
         </View>
@@ -59,16 +237,22 @@ function Render({ b }: { b: Block }) {
     case 'list':
       return (
         <View style={{ gap: 8, marginVertical: 8 }}>
-          {b.items.map((i) => (
-            <View key={i} style={{ flexDirection: 'row', gap: 10 }}>
-              <Text style={{ color: c.red, fontSize: fs(16) }}>•</Text>
-              <Text style={{ color: c.text, fontSize: fs(16), lineHeight: fs(23), flex: 1 }}>{i}</Text>
+          {b.items.map((i, idx) => (
+            <View key={idx} style={{ flexDirection: 'row', gap: 10 }}>
+              <Text style={{ color: c.red, fontSize: fs(16), fontWeight: '700' }}>
+                {b.ordered ? `${idx + 1}.` : '•'}
+              </Text>
+              <FormattedText text={i} style={{ color: c.text, fontSize: fs(16), lineHeight: fs(23), flex: 1 }} />
             </View>
           ))}
         </View>
       );
+    case 'callout':
+      return <CalloutBlock kind={b.kind} text={b.text} />;
+    case 'table':
+      return <TableBlock headers={b.headers} rows={b.rows} />;
     case 'code':
-      return <CodeBlock code={b.code} />;
+      return <CodeBlock code={b.code} filename={b.filename} lang={b.lang} />;
   }
 }
 
@@ -76,10 +260,10 @@ export default function DocScreen({ route }: any) {
   const nav = useNavigation<any>();
   const insets = useSafeAreaInsets();
   const { c, fs, isBookmarked, toggleBookmark, cycleTextSize } = useApp();
-  const page = getPage(route.params.pageId)!;
+  const page = getPage(route.params.pageId) || ALL_PAGES[0];
   const idx = ALL_PAGES.findIndex((p) => p.id === page.id);
-  const prev = ALL_PAGES[idx - 1];
-  const next = ALL_PAGES[idx + 1];
+  const prev = idx > 0 ? ALL_PAGES[idx - 1] : undefined;
+  const next = idx >= 0 && idx < ALL_PAGES.length - 1 ? ALL_PAGES[idx + 1] : undefined;
   const saved = isBookmarked(page.id);
 
   return (
@@ -88,34 +272,87 @@ export default function DocScreen({ route }: any) {
         left={<IconButton name="arrow-back" onPress={() => nav.goBack()} />}
         right={
           <>
-            <IconButton name={saved ? 'bookmark' : 'bookmark-outline'} color={saved ? c.red : c.text} onPress={() => toggleBookmark(page.id)} />
+            <IconButton
+              name={saved ? 'bookmark' : 'bookmark-outline'}
+              color={saved ? c.red : c.text}
+              onPress={() => toggleBookmark(page.id)}
+            />
             <IconButton name="text" onPress={cycleTextSize} />
           </>
         }
       />
       <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 24 }}>
-        <Text style={{ color: c.text, fontSize: fs(32), fontWeight: '900' }}>{page.title}</Text>
-        <View style={{ width: '100%', aspectRatio: 528 / 198, borderRadius: 16, overflow: 'hidden', marginTop: 12, backgroundColor: '#080509' }}>
+        {page.sectionTitle ? (
+          <Text
+            style={{
+              color: c.red,
+              fontSize: fs(12),
+              fontWeight: '800',
+              textTransform: 'uppercase',
+              letterSpacing: 1.2,
+              marginBottom: 4,
+            }}
+          >
+            {page.sectionTitle}
+          </Text>
+        ) : null}
+        <Text style={{ color: c.text, fontSize: fs(30), fontWeight: '900', lineHeight: fs(36) }}>
+          {page.title}
+        </Text>
+        <View
+          style={{
+            width: '100%',
+            aspectRatio: 528 / 198,
+            borderRadius: 16,
+            overflow: 'hidden',
+            marginTop: 12,
+            backgroundColor: '#080509',
+          }}
+        >
           <Image
             source={require('../../assets/nestjs-banner.png')}
             resizeMode="contain"
             style={{ width: '100%', height: '100%' }}
           />
         </View>
-        <Text style={{ color: c.sub, fontSize: fs(16), marginTop: 8, marginBottom: 14, lineHeight: fs(23) }}>{page.summary}</Text>
+        <Text style={{ color: c.sub, fontSize: fs(15), marginTop: 10, marginBottom: 14, lineHeight: fs(22) }}>
+          {page.summary}
+        </Text>
         {page.blocks.map((b, i) => (
           <Render key={i} b={b} />
         ))}
       </ScrollView>
-      <View style={{ flexDirection: 'row', gap: 12, padding: 16, paddingBottom: insets.bottom + 12, borderTopWidth: 1, borderTopColor: c.border }}>
+      <View
+        style={{
+          flexDirection: 'row',
+          gap: 12,
+          padding: 16,
+          paddingBottom: insets.bottom + 12,
+          borderTopWidth: 1,
+          borderTopColor: c.border,
+          backgroundColor: c.bg,
+        }}
+      >
         <Pressable
           disabled={!prev}
           onPress={() => nav.replace('Doc', { pageId: prev!.id })}
-          style={{ flex: 1, height: 46, borderRadius: 23, backgroundColor: c.surface, alignItems: 'center', justifyContent: 'center', opacity: prev ? 1 : 0.4 }}
+          style={{
+            flex: 1,
+            height: 46,
+            borderRadius: 23,
+            backgroundColor: c.surface,
+            alignItems: 'center',
+            justifyContent: 'center',
+            opacity: prev ? 1 : 0.4,
+          }}
         >
           <Text style={{ color: c.text, fontWeight: '700' }}>Previous</Text>
         </Pressable>
-        <PrimaryButton flex label={next ? 'Next' : 'Done'} onPress={() => (next ? nav.replace('Doc', { pageId: next.id }) : nav.goBack())} />
+        <PrimaryButton
+          flex
+          label={next ? 'Next' : 'Done'}
+          onPress={() => (next ? nav.replace('Doc', { pageId: next.id }) : nav.goBack())}
+        />
       </View>
     </View>
   );
