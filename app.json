@@ -3,6 +3,7 @@
     "name": "NestJS Docs",
     "slug": "nestjs-offline-docs",
     "version": "1.0.0",
+    "icon": "./assets/app-icon.png",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
     "splash": {

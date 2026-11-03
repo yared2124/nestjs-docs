@@ -170,6 +170,7 @@ npm run typecheck
 App.tsx                         App providers and navigation container
 app.json                        Expo app identity and platform configuration
 assets/
+  app-icon.png                  Launcher icon used by Android and iOS builds
   nestjs-mark.png               NestJS emblem used by the shared Logo component
   nestjs-banner.png             Banner shown in documentation reading pages
 src/
@@ -186,6 +187,10 @@ rendering the navigation tree. Screens and reusable UI components read theme,
 text-size, and bookmark state from that context. Preferences are persisted
 locally; documentation itself is bundled as TypeScript data and does not need
 to be downloaded.
+
+The launcher icon is configured in `app.json` and uses `assets/app-icon.png`.
+It appears on native Android and iOS app builds; Expo Go continues to show the
+Expo Go icon. Rebuild and reinstall the native app to see launcher icon changes.
 
 ## Troubleshooting
 
