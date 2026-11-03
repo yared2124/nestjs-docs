@@ -48,6 +48,16 @@ export const getSection = (id: string): Section | undefined =>
 export const sectionOf = (pageId: string): Section | undefined =>
   SECTIONS.find((s) => s.pages.some((p) => p.id === pageId));
 
+export function findPageByPath(pathOrUrl: string): DocPage | undefined {
+  if (!pathOrUrl) return undefined;
+  let clean = pathOrUrl.replace(/^https?:\/\/docs\.nestjs\.com/, '').split('#')[0].split('?')[0];
+  if (!clean.startsWith('/')) clean = '/' + clean;
+  const match = ALL_PAGES.find((p) => p.path === clean || p.id === clean.replace(/^\//, '').replace(/\//g, '-'));
+  if (match) return match;
+  const pageId = clean.replace(/^\//, '').replace(/\//g, '-');
+  return getPage(pageId);
+}
+
 export const POPULAR_SEARCHES = [
   'Controllers',
   'Providers',

@@ -1,16 +1,38 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { FlatList, Image, Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import { FlatList, Image, Linking, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import * as Clipboard from 'expo-clipboard';
 import { useNavigation } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useApp } from '../context/AppContext';
 import { Header, IconButton, PrimaryButton } from '../components/ui';
 import { CodeBlock } from '../components/CodeBlock';
-import { ALL_PAGES, Block, getPage } from '../data/docs';
+import { ALL_PAGES, Block, findPageByPath, getPage } from '../data/docs';
 
-const FormattedText = React.memo(function FormattedText({ text, style }: { text: string; style?: any }) {
+interface FormattedTextProps {
+  text: string;
+  style?: any;
+  onNavigate?: (pageId: string) => void;
+}
+
+const FormattedText = React.memo(function FormattedText({ text, style, onNavigate }: FormattedTextProps) {
   const { c, fs } = useApp();
+
+  const handleLinkPress = useCallback(
+    (href?: string) => {
+      if (!href) return;
+      const targetPage = findPageByPath(href);
+      if (targetPage && onNavigate) {
+        onNavigate(targetPage.id);
+      } else {
+        let externalUrl = href;
+        if (externalUrl.startsWith('/')) {
+          externalUrl = `https://docs.nestjs.com${externalUrl}`;
+        }
+        Linking.openURL(externalUrl).catch(() => {});
+      }
+    },
+    [onNavigate],
+  );
 
   // Fast path: if no markdown formatting, render plain Text immediately
   if (!text.includes('**') && !text.includes('`') && !text.includes('[')) {
@@ -76,7 +98,15 @@ const FormattedText = React.memo(function FormattedText({ text, style }: { text:
         }
         if (tok.t === 'link') {
           return (
-            <Text key={idx} style={{ color: c.red, fontWeight: '700', textDecorationLine: 'underline' }}>
+            <Text
+              key={idx}
+              onPress={() => handleLinkPress(tok.href)}
+              style={{
+                color: c.red,
+                fontWeight: '700',
+                textDecorationLine: 'underline',
+              }}
+            >
               {tok.str}
             </Text>
           );
@@ -87,8 +117,15 @@ const FormattedText = React.memo(function FormattedText({ text, style }: { text:
   );
 });
 
-
-const CalloutBlock = React.memo(function CalloutBlock({ kind, text }: { kind?: 'info' | 'warning' | 'tip'; text: string }) {
+const CalloutBlock = React.memo(function CalloutBlock({
+  kind,
+  text,
+  onNavigate,
+}: {
+  kind?: 'info' | 'warning' | 'tip';
+  text: string;
+  onNavigate?: (pageId: string) => void;
+}) {
   const { c, fs } = useApp();
   const isWarning = kind === 'warning';
   const accentColor = isWarning ? '#F59E0B' : c.red;
@@ -104,12 +141,20 @@ const CalloutBlock = React.memo(function CalloutBlock({ kind, text }: { kind?: '
           {label}
         </Text>
       </View>
-      <FormattedText text={text} style={{ color: c.text, fontSize: fs(15), lineHeight: fs(22) }} />
+      <FormattedText text={text} onNavigate={onNavigate} style={{ color: c.text, fontSize: fs(15), lineHeight: fs(22) }} />
     </View>
   );
 });
 
-const TableBlock = React.memo(function TableBlock({ headers, rows }: { headers: string[]; rows: string[][] }) {
+const TableBlock = React.memo(function TableBlock({
+  headers,
+  rows,
+  onNavigate,
+}: {
+  headers: string[];
+  rows: string[][];
+  onNavigate?: (pageId: string) => void;
+}) {
   const { c, fs } = useApp();
 
   return (
@@ -135,7 +180,7 @@ const TableBlock = React.memo(function TableBlock({ headers, rows }: { headers: 
             >
               {row.map((cell, cIdx) => (
                 <View key={cIdx} style={{ minWidth: 120, padding: 12, borderRightWidth: cIdx < row.length - 1 ? 1 : 0, borderRightColor: c.border }}>
-                  <FormattedText text={cell} style={{ color: c.text, fontSize: fs(13), lineHeight: fs(18) }} />
+                  <FormattedText text={cell} onNavigate={onNavigate} style={{ color: c.text, fontSize: fs(13), lineHeight: fs(18) }} />
                 </View>
               ))}
             </View>
@@ -159,21 +204,27 @@ const HeadingBlock = React.memo(function HeadingBlock({ text, level = 2 }: { tex
   );
 });
 
-const Render = React.memo(function Render({ b }: { b: Block }) {
+const Render = React.memo(function Render({
+  b,
+  onNavigate,
+}: {
+  b: Block;
+  onNavigate: (pageId: string) => void;
+}) {
   const { c, fs } = useApp();
 
   switch (b.t) {
     case 'h':
       return <HeadingBlock text={b.text} level={b.level} />;
     case 'p':
-      return <FormattedText text={b.text} style={{ color: c.text, fontSize: fs(16), lineHeight: fs(24), marginVertical: 6 }} />;
+      return <FormattedText text={b.text} onNavigate={onNavigate} style={{ color: c.text, fontSize: fs(16), lineHeight: fs(24), marginVertical: 6 }} />;
     case 'check':
       return (
         <View style={{ gap: 10, marginVertical: 8 }}>
           {b.items.map((i) => (
             <View key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
               <Ionicons name="checkmark-circle" size={22} color={c.red} />
-              <FormattedText text={i} style={{ color: c.text, fontSize: fs(16), flex: 1 }} />
+              <FormattedText text={i} onNavigate={onNavigate} style={{ color: c.text, fontSize: fs(16), flex: 1 }} />
             </View>
           ))}
         </View>
@@ -186,15 +237,15 @@ const Render = React.memo(function Render({ b }: { b: Block }) {
               <Text style={{ color: c.red, fontSize: fs(16), fontWeight: '700' }}>
                 {b.ordered ? `${idx + 1}.` : '•'}
               </Text>
-              <FormattedText text={i} style={{ color: c.text, fontSize: fs(16), lineHeight: fs(23), flex: 1 }} />
+              <FormattedText text={i} onNavigate={onNavigate} style={{ color: c.text, fontSize: fs(16), lineHeight: fs(23), flex: 1 }} />
             </View>
           ))}
         </View>
       );
     case 'callout':
-      return <CalloutBlock kind={b.kind} text={b.text} />;
+      return <CalloutBlock kind={b.kind} text={b.text} onNavigate={onNavigate} />;
     case 'table':
-      return <TableBlock headers={b.headers} rows={b.rows} />;
+      return <TableBlock headers={b.headers} rows={b.rows} onNavigate={onNavigate} />;
     case 'code':
       return <CodeBlock code={b.code} filename={b.filename} lang={b.lang} />;
   }
@@ -274,12 +325,98 @@ export default function DocScreen({ route }: any) {
     [page.id, page.sectionTitle, page.title, page.summary, c, fs],
   );
 
+  const renderFooter = useMemo(
+    () => (
+      <View style={{ marginTop: 28, marginBottom: 20 }}>
+        {/* Official Documentation & Learn More Card */}
+        <View
+          style={{
+            backgroundColor: c.surface,
+            borderRadius: 16,
+            padding: 18,
+            borderWidth: 1,
+            borderColor: c.border,
+            gap: 12,
+          }}
+        >
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            <Ionicons name="globe-outline" size={20} color={c.red} />
+            <Text style={{ color: c.text, fontSize: fs(16), fontWeight: '800' }}>
+              Learn More on Official NestJS Docs
+            </Text>
+          </View>
+
+          <Text style={{ color: c.sub, fontSize: fs(13), lineHeight: fs(19) }}>
+            Explore live interactive examples or read this chapter on the official website:
+          </Text>
+
+          <Pressable
+            onPress={() => Linking.openURL(`https://docs.nestjs.com${page.path || ''}`).catch(() => {})}
+            style={({ pressed }) => ({
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              backgroundColor: c.hero,
+              padding: 13,
+              borderRadius: 12,
+              borderWidth: 1,
+              borderColor: c.border,
+              opacity: pressed ? 0.8 : 1,
+            })}
+          >
+            <View style={{ flex: 1, paddingRight: 8 }}>
+              <Text style={{ color: c.text, fontWeight: '800', fontSize: fs(13) }}>
+                View "{page.title}" on docs.nestjs.com
+              </Text>
+              <Text numberOfLines={1} style={{ color: c.sub, fontSize: fs(11), marginTop: 2 }}>
+                https://docs.nestjs.com{page.path || ''}
+              </Text>
+            </View>
+            <Ionicons name="open-outline" size={17} color={c.red} />
+          </Pressable>
+
+          <Pressable
+            onPress={() => Linking.openURL('https://github.com/nestjs/nest/tree/master/sample').catch(() => {})}
+            style={({ pressed }) => ({
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              backgroundColor: c.surface2,
+              padding: 13,
+              borderRadius: 12,
+              opacity: pressed ? 0.8 : 1,
+            })}
+          >
+            <View style={{ flex: 1, paddingRight: 8 }}>
+              <Text style={{ color: c.text, fontWeight: '700', fontSize: fs(13) }}>
+                Official NestJS Code Samples
+              </Text>
+              <Text numberOfLines={1} style={{ color: c.sub, fontSize: fs(11), marginTop: 2 }}>
+                github.com/nestjs/nest/tree/master/sample
+              </Text>
+            </View>
+            <Ionicons name="logo-github" size={17} color={c.text} />
+          </Pressable>
+        </View>
+      </View>
+    ),
+    [page.path, page.title, c, fs],
+  );
+
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
       <Header
         left={<IconButton name="arrow-back" onPress={() => nav.goBack()} />}
         right={
           <>
+            <IconButton
+              name="open-outline"
+              color={c.text}
+              onPress={() => {
+                const url = `https://docs.nestjs.com${page.path || ''}`;
+                Linking.openURL(url).catch(() => {});
+              }}
+            />
             <IconButton
               name={saved ? 'bookmark' : 'bookmark-outline'}
               color={saved ? c.red : c.text}
@@ -295,7 +432,8 @@ export default function DocScreen({ route }: any) {
         keyExtractor={(_, index) => `${page.id}-${index}`}
         contentContainerStyle={{ padding: 16, paddingBottom: 24 }}
         ListHeaderComponent={renderHeader}
-        renderItem={({ item }) => <Render b={item} />}
+        ListFooterComponent={renderFooter}
+        renderItem={({ item }) => <Render b={item} onNavigate={goToPage} />}
         initialNumToRender={10}
         maxToRenderPerBatch={10}
         windowSize={7}
