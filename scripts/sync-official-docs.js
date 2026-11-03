@@ -121,14 +121,28 @@ function parseMarkdownBlocks(mdText) {
     if (trimmed.startsWith('<')) {
       if (trimmed.startsWith('<div class="file-tree">')) {
         const treeLines = [];
+        let indent = 0;
         i++;
-        while (i < lines.length && !lines[i].includes('</div>')) {
-          const clean = lines[i].replace(/<[^>]+>/g, '').trim();
-          if (clean) treeLines.push(clean);
+        while (i < lines.length) {
+          const cur = lines[i];
+          if (cur.includes('<div class="children">')) indent += 2;
+          const clean = cur.replace(/<[^>]+>/g, '').trim();
+          if (clean) {
+            const prefix = indent === 0 ? '📁 ' : '├── ';
+            treeLines.push(' '.repeat(indent) + prefix + clean);
+          }
+          if (cur.includes('</div>') && indent > 0 && !cur.includes('<div')) {
+            indent = Math.max(0, indent - 2);
+          }
+          if (cur.includes('</div></div></div>') || (indent === 0 && cur.includes('</div>') && !cur.includes('<div class="item">'))) {
+            i++;
+            break;
+          }
           i++;
         }
-        while (i < lines.length && lines[i].includes('</div>')) i++;
-        blocks.push({ t: 'code', code: treeLines.join('\n'), lang: 'tree', filename: 'Project Structure' });
+        if (treeLines.length > 0) {
+          blocks.push({ t: 'code', code: treeLines.join('\n'), lang: 'tree', filename: 'Project Structure' });
+        }
         continue;
       }
 

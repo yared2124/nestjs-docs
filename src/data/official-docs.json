@@ -180,7 +180,7 @@
           },
           {
             "t": "code",
-            "code": "",
+            "code": "📁 src\n  ├── app.controller.spec.ts\n  ├── app.controller.ts\n  ├── app.module.ts\n  ├── app.service.ts\n  ├── main.ts",
             "lang": "tree",
             "filename": "Project Structure"
           },
@@ -1189,7 +1189,7 @@
           },
           {
             "t": "code",
-            "code": "",
+            "code": "📁 src\n  ├── cats\n    ├── dto\n      ├── create-cat.dto.ts\n    ├── interfaces\n      ├── cat.interface.ts\n    ├── cats.controller.ts\n    ├── cats.service.ts\n  ├── app.module.ts\n  ├── main.ts",
             "lang": "tree",
             "filename": "Project Structure"
           },
@@ -1306,7 +1306,7 @@
           },
           {
             "t": "code",
-            "code": "",
+            "code": "📁 src\n  ├── cats\n    ├── dto\n      ├── create-cat.dto.ts\n    ├── interfaces\n      ├── cat.interface.ts\n    ├── cats.controller.ts\n    ├── cats.module.ts\n    ├── cats.service.ts\n  ├── app.module.ts\n  ├── main.ts",
             "lang": "tree",
             "filename": "Project Structure"
           },
@@ -24099,7 +24099,7 @@
           },
           {
             "t": "code",
-            "code": "",
+            "code": "📁 views\n  ├── layouts\n    ├── app.hbs\n  ├── index.hbs",
             "lang": "tree",
             "filename": "Project Structure"
           },
@@ -45550,7 +45550,7 @@
           },
           {
             "t": "code",
-            "code": "",
+            "code": "📁 node_modules\n📁 src\n  ├── app.controller.ts\n  ├── app.module.ts\n  ├── app.service.ts\n  ├── main.ts",
             "lang": "tree",
             "filename": "Project Structure"
           },
@@ -45569,7 +45569,7 @@
           },
           {
             "t": "code",
-            "code": "",
+            "code": "📁 apps\n  ├── my-app\n    ├── src\n      ├── my-app.controller.ts\n      ├── my-app.module.ts\n      ├── my-app.service.ts\n      ├── main.ts\n    ├── tsconfig.app.json\n  ├── my-project\n    ├── src\n      ├── app.controller.ts\n      ├── app.module.ts\n      ├── app.service.ts\n      ├── main.ts\n    ├── tsconfig.app.json",
             "lang": "tree",
             "filename": "Project Structure"
           },
@@ -46002,7 +46002,7 @@
           },
           {
             "t": "code",
-            "code": "",
+            "code": "📁 libs\n  ├── my-library\n    ├── src\n      ├── index.ts\n      ├── my-library.module.ts\n      ├── my-library.service.ts\n    ├── tsconfig.lib.json",
             "lang": "tree",
             "filename": "Project Structure"
           },

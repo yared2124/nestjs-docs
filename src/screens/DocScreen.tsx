@@ -6,6 +6,7 @@ import { useNavigation } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useApp } from '../context/AppContext';
 import { Header, IconButton, PrimaryButton } from '../components/ui';
+import { CodeBlock } from '../components/CodeBlock';
 import { ALL_PAGES, Block, getPage } from '../data/docs';
 
 const FormattedText = React.memo(function FormattedText({ text, style }: { text: string; style?: any }) {
@@ -86,68 +87,6 @@ const FormattedText = React.memo(function FormattedText({ text, style }: { text:
   );
 });
 
-const CodeBlock = React.memo(function CodeBlock({ code, filename, lang }: { code: string; filename?: string; lang?: string }) {
-  const { c, fs } = useApp();
-  const [copied, setCopied] = useState(false);
-
-  return (
-    <View style={{ backgroundColor: c.code, borderRadius: 12, marginVertical: 10, borderWidth: 1, borderColor: c.border, overflow: 'hidden' }}>
-      <View
-        style={{
-          flexDirection: 'row',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          paddingHorizontal: 12,
-          paddingVertical: 8,
-          backgroundColor: '#00000030',
-          borderBottomWidth: 1,
-          borderBottomColor: c.border,
-        }}
-      >
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flex: 1, paddingRight: 8 }}>
-          <Ionicons name="code-slash" size={14} color={c.red} />
-          <Text
-            numberOfLines={1}
-            style={{
-              color: '#E4E4E7',
-              fontSize: fs(12),
-              fontWeight: '700',
-              fontFamily: Platform.select({ ios: 'Menlo', default: 'monospace' }),
-            }}
-          >
-            {filename || lang || 'TypeScript'}
-          </Text>
-        </View>
-        <Pressable
-          hitSlop={10}
-          onPress={async () => {
-            await Clipboard.setStringAsync(code);
-            setCopied(true);
-            setTimeout(() => setCopied(false), 1500);
-          }}
-          style={{ flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#FFFFFF12', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 6 }}
-        >
-          <Ionicons name={copied ? 'checkmark' : 'copy-outline'} size={14} color={copied ? '#22C55E' : '#A1A1AA'} />
-          <Text style={{ color: copied ? '#22C55E' : '#A1A1AA', fontSize: fs(11), fontWeight: '600' }}>
-            {copied ? 'Copied' : 'Copy'}
-          </Text>
-        </Pressable>
-      </View>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ padding: 14 }}>
-        <Text
-          style={{
-            color: '#F4F4F5',
-            fontFamily: Platform.select({ ios: 'Menlo', default: 'monospace' }),
-            fontSize: fs(13),
-            lineHeight: fs(20),
-          }}
-        >
-          {code}
-        </Text>
-      </ScrollView>
-    </View>
-  );
-});
 
 const CalloutBlock = React.memo(function CalloutBlock({ kind, text }: { kind?: 'info' | 'warning' | 'tip'; text: string }) {
   const { c, fs } = useApp();
