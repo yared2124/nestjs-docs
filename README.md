@@ -26,24 +26,34 @@ after installation.
 
 ## Documentation topics
 
-The bundled guide is organized into these sections:
+The app includes the complete official NestJS documentation across 22 sections and 148 chapters:
 
-| Section | Topics |
+| Section | Topics & Coverage |
 | --- | --- |
-| Introduction | Getting started |
-| Fundamentals | Controllers, providers, modules, middleware, guards, pipes, interceptors, and exception filters |
-| Application | Configuration and testing |
-| Data | TypeORM and MongoDB with Mongoose |
-| Security | Authentication, authorization, Helmet and CORS, and rate limiting |
-| HTTP | The HTTP module and file uploads |
-| GraphQL | Quick start and resolvers |
-| WebSockets | Gateways |
-| Microservices | Microservice fundamentals |
+| Introduction | Overview, getting started, and introduction |
+| Overview | First steps, controllers, providers, modules, middleware, exception filters, pipes, guards, interceptors, custom decorators |
+| Fundamentals | Custom providers, async providers, dynamic modules, injection scopes, circular dependency, module ref, lazy-loading, execution context, lifecycle events, discovery, testing |
+| Application | Configuration, validation, serialization, logging, events, task scheduling, queues, HTTP client, i18n, mail, file storage |
+| Data | Overview, TypeORM, Drizzle, MongoDB, Prisma, MikroORM, Sequelize, Caching |
+| Security | Authentication, authorization, encryption/hashing, security headers (Helmet), CORS, CSRF protection, rate limiting |
+| HTTP | Versioning, cookies, sessions, file upload/streaming, compression, Server-Sent Events, MVC, adapters, webhooks |
+| Observability | Overview, SDK, manual instrumentation, distributed tracing, error monitoring, dashboard, MCP server, OpenTelemetry |
+| Reliability | Resilience, idempotency keys, transactional outbox, durable workflows, distributed locks, health checks (Terminus) |
+| GraphQL | Quick start, resolvers, mutations, subscriptions, scalars, directives, interfaces, unions/enums, field middleware, mapped types, plugins, federation |
+| WebSockets | Gateways, exception filters, pipes, guards, interceptors, adapters |
+| Microservices | Redis, MQTT, NATS, RabbitMQ, Kafka, gRPC, custom transporters, exception filters, pipes, guards, interceptors |
+| Deployment | Production deployment recommendations and environments |
+| Standalone apps | Running standalone background applications |
+| CLI | Overview, workspaces, libraries, usage, scripts |
+| OpenAPI | Swagger setup, types/parameters, operations, security, mapped types, decorators, CLI plugin |
+| Recipes | REPL, CRUD generator, SWC, Passport, hot reload, router module, CQRS, serve-static, Commander, async local storage |
+| FAQ | Serverless, HTTP adapters, keep-alive, global prefix, raw body, hybrid apps, HTTPS, lifecycle, errors |
+| Devtools | Devtools overview and CI/CD integration |
+| Migration guide | Version migration instructions |
+| Discover | Companies using NestJS and ecosystem |
+| Support | Community and official support resources |
 
-The content is a concise, app-friendly reference. It is not a complete copy of
-the official NestJS documentation and may not cover every option or the latest
-framework changes. For authoritative, up-to-date information, see the
-[official NestJS documentation](https://docs.nestjs.com/).
+All content is bundled locally into the application, enabling 100% offline access without needing an internet connection.
 
 ## Requirements
 
@@ -96,6 +106,7 @@ npm start                # Start the Expo development server
 npm run android          # Start Expo and target Android
 npm run ios              # Start Expo and target iOS
 npm run typecheck        # Run the TypeScript compiler without emitting files
+npm run docs:sync        # Re-fetch and synchronize documentation from official NestJS repo
 npx expo install --check  # Check installed packages against the Expo SDK
 ```
 
