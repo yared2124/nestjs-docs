@@ -1,46 +1,236 @@
-# NestJS Docs (offline mobile app)
+# NestJS Docs
 
-React Native (Expo) app that follows the supplied mockups: splash, home, documentation list,
-doc reader, search, bookmarks, settings, light and dark themes.
+NestJS Docs is an offline-first mobile reference app for learning and looking up
+NestJS concepts. It is built with React Native and Expo and is designed for
+reading concise explanations, practical examples, and code snippets on a phone.
 
-All documentation is bundled inside the app (`src/data/docs.ts`), so it works with no network.
-The Downloads tab, Downloads screen and storage/download controls from the mockups are removed,
-because nothing needs to be downloaded.
+The app is a learning companion, not a NestJS project generator or a server. It
+does not run NestJS applications. Its documentation is packaged with the app, so
+you can browse and search the included content without an internet connection
+after installation.
 
-## Run
+## What the app includes
+
+- **A topic-based documentation library** with short explanations, checklists,
+  lists, and TypeScript code samples.
+- **Search across the bundled content**, including page titles, summaries,
+  examples, and other page text.
+- **Bookmarks** to save useful pages and return to them later.
+- **Reading controls**, including adjustable text size and previous/next page
+  navigation.
+- **Dark and light themes** for different reading environments.
+- **Local preferences**: theme, text size, and bookmarks are saved on the
+  device using AsyncStorage.
+- **An offline-first experience**: there is no documentation server or
+  account/login requirement.
+
+## Documentation topics
+
+The bundled guide is organized into these sections:
+
+| Section | Topics |
+| --- | --- |
+| Introduction | Getting started |
+| Fundamentals | Controllers, providers, modules, middleware, guards, pipes, interceptors, and exception filters |
+| Application | Configuration and testing |
+| Data | TypeORM and MongoDB with Mongoose |
+| Security | Authentication, authorization, Helmet and CORS, and rate limiting |
+| HTTP | The HTTP module and file uploads |
+| GraphQL | Quick start and resolvers |
+| WebSockets | Gateways |
+| Microservices | Microservice fundamentals |
+
+The content is a concise, app-friendly reference. It is not a complete copy of
+the official NestJS documentation and may not cover every option or the latest
+framework changes. For authoritative, up-to-date information, see the
+[official NestJS documentation](https://docs.nestjs.com/).
+
+## Requirements
+
+- Node.js **22.13 or newer in the 22.x line**, **24.3 or newer in the 24.x
+  line**, or **26.x / 27.x or newer**. These versions satisfy the Expo SDK used
+  by this project.
+- npm, which is included with Node.js.
+- Expo Go on a physical device, or an Android emulator / iOS simulator.
+- For an iOS simulator, a Mac with Xcode is required.
+
+When using Expo Go, install a version compatible with **Expo SDK 58**. Expo Go
+versions and SDK support change over time; if Expo Go reports an SDK mismatch,
+update Expo Go or use the development build appropriate to your project.
+
+## Getting started
+
+Clone or download the repository, then install the dependencies from the
+repository root:
+
+```bash
+npm ci
+```
+
+Start the Expo development server:
+
+```bash
+npm start
+```
+
+Then:
+
+1. Open Expo Go on your Android or iOS device and scan the QR code shown in the
+   terminal or browser.
+2. Alternatively, press `a` to open an Android emulator or `i` to open an iOS
+   simulator from the Expo terminal.
+3. Keep the development server running while using the app. Your phone and
+   computer generally need to be on the same local network.
+
+Platform-specific start commands are also available:
+
+```bash
+npm run android
+npm run ios
+```
+
+## Development commands
+
+```bash
+npm start                # Start the Expo development server
+npm run android          # Start Expo and target Android
+npm run ios              # Start Expo and target iOS
+npm run typecheck        # Run the TypeScript compiler without emitting files
+npx expo install --check  # Check installed packages against the Expo SDK
+```
+
+To restart Metro with its cache cleared:
+
+```bash
+npx expo start --clear
+```
+
+## Using the app
+
+The bottom tab bar provides four main areas:
+
+- **Home** links to popular pages and common documentation sections. The theme
+  can also be toggled from the home header.
+- **Search** filters the bundled documentation as you type. Selecting a result
+  opens its reading page.
+- **Bookmarks** lists pages saved from the reader. Tap the bookmark icon in a
+  reading page to add or remove that page.
+- **More** contains settings such as theme, text size, and clearing saved
+  bookmarks.
+
+The Documentation list and section pages provide another way to browse topics.
+Inside a reading page, use the header controls to bookmark the page or change
+text size, and the buttons at the bottom to move between pages.
+
+## Adding or editing documentation
+
+Documentation content and its TypeScript types live in
+[`src/data/docs.ts`](./src/data/docs.ts). The app derives its section list,
+search results, bookmarks, and reading pages from this data.
+
+Each section has an `id`, a title, a subtitle, an icon, and a `pages` array. Each
+page has a unique `id`, title, summary, icon, and a list of content blocks.
+Supported block types are:
+
+| Block type | Data | Use |
+| --- | --- | --- |
+| `h` | `text` | A heading within a reading page |
+| `p` | `text` | A paragraph |
+| `list` | `items` | A bulleted list |
+| `check` | `items` | A checklist |
+| `code` | `code` | A code example |
+
+For example, add a page to the `pages` array of an appropriate section:
+
+```ts
+{
+  id: 'custom-providers',
+  title: 'Custom providers',
+  summary: 'Register and inject a custom provider.',
+  icon: 'construct',
+  blocks: [
+    { t: 'p', text: 'Providers can use values, factories, or classes.' },
+    { t: 'h', text: 'Value provider' },
+    { t: 'code', code: 'const token = { provide: "APP_NAME", useValue: "example" };' },
+  ],
+}
+```
+
+Use unique, stable page IDs: bookmarks store page IDs on the device. Icons must
+be names available in the Ionicons glyph map from `@expo/vector-icons`. After
+editing content or code, run:
+
+```bash
+npm run typecheck
+```
+
+## Project structure
+
+```text
+App.tsx                         App providers and navigation container
+app.json                        Expo app identity and platform configuration
+assets/
+  nestjs-mark.png               NestJS emblem used by the shared Logo component
+  nestjs-banner.png             Banner shown in documentation reading pages
+src/
+  components/ui.tsx             Shared logo, headers, buttons, rows, and badges
+  context/AppContext.tsx         Theme, text-size, and bookmark state
+  data/docs.ts                  Documentation sections, pages, and search
+  navigation/RootNavigator.tsx  Tab and stack navigation
+  screens/                      Home, documentation, reader, search, and settings
+  theme.ts                      Shared dark and light color palettes
+```
+
+The root `App.tsx` provides safe-area handling and the shared app context before
+rendering the navigation tree. Screens and reusable UI components read theme,
+text-size, and bookmark state from that context. Preferences are persisted
+locally; documentation itself is bundled as TypeScript data and does not need
+to be downloaded.
+
+## Troubleshooting
+
+### Expo Go says the project uses an incompatible SDK
+
+This project uses Expo SDK 58. Update Expo Go to a version that supports SDK 58.
+If the device cannot run that Expo Go version, use a compatible development
+build or choose an SDK supported by the device's Expo Go.
+
+### Metro reports a package or module resolution error
+
+Install the lockfile dependencies and restart Metro with a clean cache:
 
 ```bash
 npm install
-npx expo start        # press a (Android), i (iOS), or scan the QR code with Expo Go
+npx expo start --clear
 ```
 
-## Build installable apps
+Check that native package versions match the Expo SDK:
 
 ```bash
-npm i -g eas-cli
-eas build -p android --profile preview   # APK
-eas build -p ios
+npx expo install --check
 ```
 
-## Project layout
+### The phone cannot connect to the development server
 
-```
-App.tsx                      providers + navigation container
-src/theme.ts                 dark and light palettes (accent #E0234E)
-src/context/AppContext.tsx   theme, text size, bookmarks (saved on device)
-src/data/docs.ts             all docs content + search function
-src/navigation/              4 tabs (Home, Search, Bookmarks, More) + doc stack
-src/screens/                 Splash, Home, Docs, Doc, Search, Bookmarks, Settings
-src/components/ui.tsx        shared UI pieces
+Confirm that the phone and computer are connected to the same network and that
+the development server is still running. If the network blocks local device
+connections, start Expo with its tunnel option:
+
+```bash
+npx expo start --tunnel
 ```
 
-## Add or edit docs
+## Contributing
 
-Open `src/data/docs.ts` and add an object to a section's `pages` array.
-Block types: `h` (heading), `p` (paragraph), `list`, `check`, `code`.
+Changes to the interface, navigation, or app behavior should follow the
+existing React Native and Expo patterns in the project. For changes to
+documentation, update the structured content in `src/data/docs.ts` and keep
+page IDs stable where possible. Before submitting a change, run the TypeScript
+check and, for dependency changes, verify Expo package compatibility.
 
-## Notes
+## License and attribution
 
-- The logo is a placeholder "N" circle. Drop in your own logo asset in `src/components/ui.tsx` (`Logo`).
-- Content is a compact summary written for this app. If you copy text from docs.nestjs.com, check its license first.
-- Node.js 20+ is required for NestJS 11.
+Check the licenses and attribution requirements of any third-party text,
+images, icons, or other assets before redistributing them. NestJS is a separate
+open-source project; this app is an independent learning companion and is not
+an official NestJS product.
