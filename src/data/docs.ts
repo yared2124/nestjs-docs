@@ -63,23 +63,59 @@ export const POPULAR_SEARCHES = [
   'Microservices',
 ];
 
+interface SearchIndexItem {
+  page: DocPage;
+  titleLower: string;
+  summaryLower: string;
+  sectionLower: string;
+  bodyLower: string;
+}
+
+let _searchIndex: SearchIndexItem[] | null = null;
+
+function getSearchIndex(): SearchIndexItem[] {
+  if (!_searchIndex) {
+    _searchIndex = ALL_PAGES.map((p) => {
+      const textParts: string[] = [];
+      for (const b of p.blocks) {
+        if (b.t === 'h' || b.t === 'p' || b.t === 'callout') {
+          textParts.push(b.text);
+        } else if (b.t === 'list' || b.t === 'check') {
+          textParts.push(b.items.join(' '));
+        } else if (b.t === 'code' && b.filename) {
+          textParts.push(b.filename);
+        }
+      }
+      return {
+        page: p,
+        titleLower: p.title.toLowerCase(),
+        summaryLower: p.summary.toLowerCase(),
+        sectionLower: (p.sectionTitle || '').toLowerCase(),
+        bodyLower: textParts.join(' ').toLowerCase(),
+      };
+    });
+  }
+  return _searchIndex;
+}
+
 export function searchPages(query: string): DocPage[] {
   const q = query.trim().toLowerCase();
   if (!q) return ALL_PAGES;
 
-  return ALL_PAGES.filter((p) => {
-    if (p.title.toLowerCase().includes(q) || p.summary.toLowerCase().includes(q)) return true;
-    return p.blocks.some((b) => {
-      if (b.t === 'list' || b.t === 'check') return b.items.some((i) => i.toLowerCase().includes(q));
-      if (b.t === 'code') return b.code.toLowerCase().includes(q);
-      if (b.t === 'callout') return b.text.toLowerCase().includes(q);
-      if (b.t === 'table') {
-        return (
-          b.headers.some((h) => h.toLowerCase().includes(q)) ||
-          b.rows.some((row) => row.some((cell) => cell.toLowerCase().includes(q)))
-        );
-      }
-      return b.text.toLowerCase().includes(q);
-    });
-  });
+  const index = getSearchIndex();
+  const titleMatches: DocPage[] = [];
+  const summaryMatches: DocPage[] = [];
+  const bodyMatches: DocPage[] = [];
+
+  for (const item of index) {
+    if (item.titleLower.includes(q)) {
+      titleMatches.push(item.page);
+    } else if (item.summaryLower.includes(q) || item.sectionLower.includes(q)) {
+      summaryMatches.push(item.page);
+    } else if (item.bodyLower.includes(q)) {
+      bodyMatches.push(item.page);
+    }
+  }
+
+  return [...titleMatches, ...summaryMatches, ...bodyMatches];
 }
