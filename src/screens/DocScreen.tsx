@@ -1,5 +1,5 @@
-import React from 'react';
-import { Image, Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { FlatList, Image, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import * as Clipboard from 'expo-clipboard';
 import { useNavigation } from '@react-navigation/native';
@@ -8,10 +8,15 @@ import { useApp } from '../context/AppContext';
 import { Header, IconButton, PrimaryButton } from '../components/ui';
 import { ALL_PAGES, Block, getPage } from '../data/docs';
 
-function FormattedText({ text, style }: { text: string; style?: any }) {
+const FormattedText = React.memo(function FormattedText({ text, style }: { text: string; style?: any }) {
   const { c, fs } = useApp();
 
-  const tokens = React.useMemo(() => {
+  // Fast path: if no markdown formatting, render plain Text immediately
+  if (!text.includes('**') && !text.includes('`') && !text.includes('[')) {
+    return <Text style={style}>{text}</Text>;
+  }
+
+  const tokens = useMemo(() => {
     const parts: { t: 'text' | 'bold' | 'code' | 'link'; str: string; href?: string }[] = [];
     const regex = /(\*\*[^*]+\*\*|`[^`]+`|\[[^\]]+\]\([^)]+\))/g;
     let lastIndex = 0;
@@ -79,11 +84,11 @@ function FormattedText({ text, style }: { text: string; style?: any }) {
       })}
     </Text>
   );
-}
+});
 
-function CodeBlock({ code, filename, lang }: { code: string; filename?: string; lang?: string }) {
+const CodeBlock = React.memo(function CodeBlock({ code, filename, lang }: { code: string; filename?: string; lang?: string }) {
   const { c, fs } = useApp();
-  const [copied, setCopied] = React.useState(false);
+  const [copied, setCopied] = useState(false);
 
   return (
     <View style={{ backgroundColor: c.code, borderRadius: 12, marginVertical: 10, borderWidth: 1, borderColor: c.border, overflow: 'hidden' }}>
@@ -142,9 +147,9 @@ function CodeBlock({ code, filename, lang }: { code: string; filename?: string; 
       </ScrollView>
     </View>
   );
-}
+});
 
-function CalloutBlock({ kind, text }: { kind?: 'info' | 'warning' | 'tip'; text: string }) {
+const CalloutBlock = React.memo(function CalloutBlock({ kind, text }: { kind?: 'info' | 'warning' | 'tip'; text: string }) {
   const { c, fs } = useApp();
   const isWarning = kind === 'warning';
   const accentColor = isWarning ? '#F59E0B' : c.red;
@@ -163,9 +168,9 @@ function CalloutBlock({ kind, text }: { kind?: 'info' | 'warning' | 'tip'; text:
       <FormattedText text={text} style={{ color: c.text, fontSize: fs(15), lineHeight: fs(22) }} />
     </View>
   );
-}
+});
 
-function TableBlock({ headers, rows }: { headers: string[]; rows: string[][] }) {
+const TableBlock = React.memo(function TableBlock({ headers, rows }: { headers: string[]; rows: string[][] }) {
   const { c, fs } = useApp();
 
   return (
@@ -200,9 +205,9 @@ function TableBlock({ headers, rows }: { headers: string[]; rows: string[][] }) 
       </ScrollView>
     </View>
   );
-}
+});
 
-function HeadingBlock({ text, level = 2 }: { text: string; level?: number }) {
+const HeadingBlock = React.memo(function HeadingBlock({ text, level = 2 }: { text: string; level?: number }) {
   const { c, fs } = useApp();
   const fontSize = level === 1 ? fs(24) : level === 2 ? fs(20) : level === 3 ? fs(18) : fs(16);
   const marginTop = level <= 2 ? 24 : 16;
@@ -213,9 +218,9 @@ function HeadingBlock({ text, level = 2 }: { text: string; level?: number }) {
       <Text style={{ color: c.text, fontSize, fontWeight: '800', flex: 1 }}>{text}</Text>
     </View>
   );
-}
+});
 
-function Render({ b }: { b: Block }) {
+const Render = React.memo(function Render({ b }: { b: Block }) {
   const { c, fs } = useApp();
 
   switch (b.t) {
@@ -254,34 +259,41 @@ function Render({ b }: { b: Block }) {
     case 'code':
       return <CodeBlock code={b.code} filename={b.filename} lang={b.lang} />;
   }
-}
+});
 
 export default function DocScreen({ route }: any) {
   const nav = useNavigation<any>();
   const insets = useSafeAreaInsets();
   const { c, fs, isBookmarked, toggleBookmark, cycleTextSize } = useApp();
-  const page = getPage(route.params.pageId) || ALL_PAGES[0];
-  const idx = ALL_PAGES.findIndex((p) => p.id === page.id);
+  const flatListRef = useRef<FlatList>(null);
+
+  // Maintain active pageId in state for instantaneous switching without screen remount
+  const [pageId, setPageId] = useState<string>(route.params?.pageId || 'first-steps');
+
+  useEffect(() => {
+    if (route.params?.pageId && route.params.pageId !== pageId) {
+      setPageId(route.params.pageId);
+      flatListRef.current?.scrollToOffset({ offset: 0, animated: false });
+    }
+  }, [route.params?.pageId]);
+
+  const page = useMemo(() => getPage(pageId) || ALL_PAGES[0], [pageId]);
+  const idx = useMemo(() => ALL_PAGES.findIndex((p) => p.id === page.id), [page.id]);
   const prev = idx > 0 ? ALL_PAGES[idx - 1] : undefined;
   const next = idx >= 0 && idx < ALL_PAGES.length - 1 ? ALL_PAGES[idx + 1] : undefined;
   const saved = isBookmarked(page.id);
 
-  return (
-    <View style={{ flex: 1, backgroundColor: c.bg }}>
-      <Header
-        left={<IconButton name="arrow-back" onPress={() => nav.goBack()} />}
-        right={
-          <>
-            <IconButton
-              name={saved ? 'bookmark' : 'bookmark-outline'}
-              color={saved ? c.red : c.text}
-              onPress={() => toggleBookmark(page.id)}
-            />
-            <IconButton name="text" onPress={cycleTextSize} />
-          </>
-        }
-      />
-      <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 24 }}>
+  const goToPage = useCallback(
+    (newId: string) => {
+      setPageId(newId);
+      flatListRef.current?.scrollToOffset({ offset: 0, animated: false });
+    },
+    [],
+  );
+
+  const renderHeader = useMemo(
+    () => (
+      <View style={{ marginBottom: 12 }}>
         {page.sectionTitle ? (
           <Text
             style={{
@@ -318,10 +330,39 @@ export default function DocScreen({ route }: any) {
         <Text style={{ color: c.sub, fontSize: fs(15), marginTop: 10, marginBottom: 14, lineHeight: fs(22) }}>
           {page.summary}
         </Text>
-        {page.blocks.map((b, i) => (
-          <Render key={i} b={b} />
-        ))}
-      </ScrollView>
+      </View>
+    ),
+    [page.id, page.sectionTitle, page.title, page.summary, c, fs],
+  );
+
+  return (
+    <View style={{ flex: 1, backgroundColor: c.bg }}>
+      <Header
+        left={<IconButton name="arrow-back" onPress={() => nav.goBack()} />}
+        right={
+          <>
+            <IconButton
+              name={saved ? 'bookmark' : 'bookmark-outline'}
+              color={saved ? c.red : c.text}
+              onPress={() => toggleBookmark(page.id)}
+            />
+            <IconButton name="text" onPress={cycleTextSize} />
+          </>
+        }
+      />
+      <FlatList<Block>
+        ref={flatListRef}
+        data={page.blocks}
+        keyExtractor={(_, index) => `${page.id}-${index}`}
+        contentContainerStyle={{ padding: 16, paddingBottom: 24 }}
+        ListHeaderComponent={renderHeader}
+        renderItem={({ item }) => <Render b={item} />}
+        initialNumToRender={10}
+        maxToRenderPerBatch={10}
+        windowSize={7}
+        removeClippedSubviews={Platform.OS === 'android'}
+        showsVerticalScrollIndicator={true}
+      />
       <View
         style={{
           flexDirection: 'row',
@@ -335,7 +376,7 @@ export default function DocScreen({ route }: any) {
       >
         <Pressable
           disabled={!prev}
-          onPress={() => nav.replace('Doc', { pageId: prev!.id })}
+          onPress={() => prev && goToPage(prev.id)}
           style={{
             flex: 1,
             height: 46,
@@ -351,7 +392,7 @@ export default function DocScreen({ route }: any) {
         <PrimaryButton
           flex
           label={next ? 'Next' : 'Done'}
-          onPress={() => (next ? nav.replace('Doc', { pageId: next.id }) : nav.goBack())}
+          onPress={() => (next ? goToPage(next.id) : nav.goBack())}
         />
       </View>
     </View>
