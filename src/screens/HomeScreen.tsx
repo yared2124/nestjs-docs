@@ -4,19 +4,21 @@ import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import { useApp } from '../context/AppContext';
 import { Header, IconButton, Logo, Row } from '../components/ui';
-import { IconName, getPage } from '../data/docs';
+import { IconName, ALL_PAGES, SECTIONS, getPage } from '../data/docs';
 
 const QUICK: { label: string; icon: IconName; go: [string, object] }[] = [
-  { label: 'Getting Started', icon: 'rocket', go: ['Doc', { pageId: 'getting-started' }] },
-  { label: 'Core Concepts', icon: 'book', go: ['Section', { sectionId: 'fundamentals' }] },
-  { label: 'API Reference', icon: 'cube', go: ['Section', { sectionId: 'http' }] },
-  { label: 'Recipes', icon: 'extension-puzzle', go: ['Section', { sectionId: 'data' }] },
+  { label: 'Getting Started', icon: 'rocket', go: ['Doc', { pageId: 'first-steps' }] },
+  { label: 'Fundamentals', icon: 'construct', go: ['Section', { sectionId: 'fundamentals' }] },
+  { label: 'Security', icon: 'shield-checkmark', go: ['Section', { sectionId: 'security' }] },
+  { label: 'Microservices', icon: 'hardware-chip', go: ['Section', { sectionId: 'microservices' }] },
 ];
 
 export default function HomeScreen() {
   const nav = useNavigation<any>();
   const { c, dark, toggleDark, fs } = useApp();
-  const popular = ['controllers', 'modules', 'providers'].map((id) => getPage(id)!);
+  const popular = ['first-steps', 'controllers', 'providers', 'modules', 'guards', 'pipes']
+    .map((id) => getPage(id))
+    .filter((p): p is NonNullable<typeof p> => Boolean(p));
 
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
@@ -31,12 +33,18 @@ export default function HomeScreen() {
           <View style={{ position: 'absolute', right: -24, bottom: -20, opacity: 0.24 }}>
             <Logo size={150} />
           </View>
-          <Text style={{ color: c.text, fontSize: fs(22), lineHeight: fs(27), fontWeight: '900', width: '82%' }}>
-            Build powerful server-side applications with{' '}
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 8 }}>
+            <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: '#22C55E' }} />
+            <Text style={{ color: c.red, fontSize: fs(12), fontWeight: '800', letterSpacing: 0.5, textTransform: 'uppercase' }}>
+              Full Offline Reference ({ALL_PAGES.length} Chapters)
+            </Text>
+          </View>
+          <Text style={{ color: c.text, fontSize: fs(22), lineHeight: fs(27), fontWeight: '900', width: '84%' }}>
+            Complete official documentation for{' '}
             <Text style={{ color: c.red }}>NestJS</Text>
           </Text>
-          <Text style={{ color: c.sub, fontSize: fs(12), lineHeight: fs(17), marginTop: 10, width: '78%' }}>
-            A progressive Node.js framework for building efficient, scalable apps.
+          <Text style={{ color: c.sub, fontSize: fs(12), lineHeight: fs(17), marginTop: 10, width: '80%' }}>
+            {SECTIONS.length} sections, full code examples, diagrams, and instant offline search.
           </Text>
           <Pressable
             accessibilityRole="button"
@@ -54,7 +62,7 @@ export default function HomeScreen() {
               opacity: pressed ? 0.8 : 1,
             })}
           >
-            <Text style={{ color: '#fff', fontSize: fs(13), fontWeight: '800' }}>Explore Docs</Text>
+            <Text style={{ color: '#fff', fontSize: fs(13), fontWeight: '800' }}>Explore All Sections</Text>
             <Ionicons name="arrow-forward" size={16} color="#fff" />
           </Pressable>
         </View>

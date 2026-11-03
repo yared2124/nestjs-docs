@@ -37,7 +37,7 @@ export function DocsScreen() {
 export function SectionScreen({ route }: any) {
   const nav = useNavigation<any>();
   const { c } = useApp();
-  const section = getSection(route.params.sectionId)!;
+  const section = getSection(route.params.sectionId) || SECTIONS[0];
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
       <Header title={section.title} left={<IconButton name="arrow-back" onPress={() => nav.goBack()} />} />
