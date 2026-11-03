@@ -1,11 +1,11 @@
 import React from 'react';
-import { Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import { Image, Platform, Pressable, ScrollView, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import * as Clipboard from 'expo-clipboard';
 import { useNavigation } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useApp } from '../context/AppContext';
-import { Header, IconButton, Logo, PrimaryButton } from '../components/ui';
+import { Header, IconButton, PrimaryButton } from '../components/ui';
 import { ALL_PAGES, Block, getPage } from '../data/docs';
 
 function CodeBlock({ code }: { code: string }) {
@@ -95,10 +95,14 @@ export default function DocScreen({ route }: any) {
       />
       <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 24 }}>
         <Text style={{ color: c.text, fontSize: fs(32), fontWeight: '900' }}>{page.title}</Text>
-        <Text style={{ color: c.sub, fontSize: fs(16), marginTop: 8, marginBottom: 14, lineHeight: fs(23) }}>{page.summary}</Text>
-        <View style={{ height: 120, borderRadius: 16, backgroundColor: c.hero, alignItems: 'center', justifyContent: 'center', marginBottom: 6 }}>
-          <Logo size={72} />
+        <View style={{ width: '100%', aspectRatio: 528 / 198, borderRadius: 16, overflow: 'hidden', marginTop: 12, backgroundColor: '#080509' }}>
+          <Image
+            source={require('../../assets/nestjs-banner.png')}
+            resizeMode="contain"
+            style={{ width: '100%', height: '100%' }}
+          />
         </View>
+        <Text style={{ color: c.sub, fontSize: fs(16), marginTop: 8, marginBottom: 14, lineHeight: fs(23) }}>{page.summary}</Text>
         {page.blocks.map((b, i) => (
           <Render key={i} b={b} />
         ))}
