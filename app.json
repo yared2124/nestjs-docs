@@ -5,8 +5,18 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
-    "splash": { "backgroundColor": "#0A0A0C" },
-    "ios": { "supportsTablet": true, "bundleIdentifier": "com.example.nestjsdocs" },
-    "android": { "package": "com.example.nestjsdocs" }
+    "splash": {
+      "backgroundColor": "#0A0A0C"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.example.nestjsdocs"
+    },
+    "android": {
+      "package": "com.example.nestjsdocs"
+    },
+    "plugins": [
+      "expo-status-bar"
+    ]
   }
 }
