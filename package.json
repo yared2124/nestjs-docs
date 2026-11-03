@@ -6,7 +6,8 @@
     "start": "expo start",
     "android": "expo start --android",
     "ios": "expo start --ios",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "docs:sync": "node scripts/sync-official-docs.js"
   },
   "dependencies": {
     "@expo/vector-icons": "^15.0.2",
