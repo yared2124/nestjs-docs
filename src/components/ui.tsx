@@ -1,26 +1,12 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View, ViewStyle } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, View, ViewStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useApp } from '../context/AppContext';
 import { IconName } from '../data/docs';
 
 export function Logo({ size = 96 }: { size?: number }) {
-  const { c } = useApp();
-  return (
-    <View
-      style={{
-        width: size,
-        height: size,
-        borderRadius: size / 2,
-        backgroundColor: c.red,
-        alignItems: 'center',
-        justifyContent: 'center',
-      }}
-    >
-      <Text style={{ color: '#fff', fontWeight: '900', fontSize: size * 0.55 }}>N</Text>
-    </View>
-  );
+  return <Image source={require('../../assets/nestjs-mark.png')} style={{ width: size, height: size }} resizeMode="contain" />;
 }
 
 export function IconBadge({ name, size = 40 }: { name: IconName; size?: number }) {
