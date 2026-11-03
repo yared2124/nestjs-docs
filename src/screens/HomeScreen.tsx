@@ -3,7 +3,7 @@ import { Pressable, ScrollView, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import { useApp } from '../context/AppContext';
-import { Header, IconButton, Logo, PrimaryButton, Row } from '../components/ui';
+import { Header, IconButton, Logo, Row } from '../components/ui';
 import { IconName, getPage } from '../data/docs';
 
 const QUICK: { label: string; icon: IconName; go: [string, object] }[] = [
@@ -26,19 +26,37 @@ export default function HomeScreen() {
         title="NestJS Docs"
       />
       <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 32 }}>
-        <View style={{ backgroundColor: c.hero, borderRadius: 20, padding: 18, overflow: 'hidden' }}>
-          <View style={{ position: 'absolute', right: -30, bottom: -30, opacity: 0.35 }}>
+        <View style={{ backgroundColor: c.hero, borderRadius: 22, padding: 18, overflow: 'hidden', borderWidth: 1, borderColor: c.border }}>
+          <View style={{ position: 'absolute', width: 190, height: 190, borderRadius: 95, backgroundColor: c.red, opacity: 0.08, right: -65, top: -85 }} />
+          <View style={{ position: 'absolute', right: -24, bottom: -20, opacity: 0.24 }}>
             <Logo size={150} />
           </View>
-          <Text style={{ color: c.text, fontSize: fs(24), fontWeight: '900', width: '75%' }}>
-            Build powerful server-side applications with NestJS
+          <Text style={{ color: c.text, fontSize: fs(22), lineHeight: fs(27), fontWeight: '900', width: '82%' }}>
+            Build powerful server-side applications with{' '}
+            <Text style={{ color: c.red }}>NestJS</Text>
           </Text>
-          <Text style={{ color: c.sub, fontSize: fs(13), marginVertical: 12, width: '70%' }}>
+          <Text style={{ color: c.sub, fontSize: fs(12), lineHeight: fs(17), marginTop: 10, width: '78%' }}>
             A progressive Node.js framework for building efficient, scalable apps.
           </Text>
-          <View style={{ flexDirection: 'row' }}>
-            <PrimaryButton label="Explore Documentation" onPress={() => nav.navigate('Docs')} />
-          </View>
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => nav.navigate('Docs')}
+            style={({ pressed }) => ({
+              alignSelf: 'flex-start',
+              flexDirection: 'row',
+              alignItems: 'center',
+              gap: 8,
+              backgroundColor: c.red,
+              borderRadius: 22,
+              paddingHorizontal: 16,
+              height: 40,
+              marginTop: 14,
+              opacity: pressed ? 0.8 : 1,
+            })}
+          >
+            <Text style={{ color: '#fff', fontSize: fs(13), fontWeight: '800' }}>Explore Docs</Text>
+            <Ionicons name="arrow-forward" size={16} color="#fff" />
+          </Pressable>
         </View>
 
         <Text style={{ color: c.text, fontSize: fs(20), fontWeight: '800', marginTop: 22, marginBottom: 12 }}>
