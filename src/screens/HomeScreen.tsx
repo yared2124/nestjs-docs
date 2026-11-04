@@ -34,10 +34,6 @@ export default function HomeScreen() {
             <Logo size={150} />
           </View>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 8 }}>
-            <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: '#22C55E' }} />
-            <Text style={{ color: c.red, fontSize: fs(12), fontWeight: '800', letterSpacing: 0.5, textTransform: 'uppercase' }}>
-              Full Offline Reference ({ALL_PAGES.length} Chapters)
-            </Text>
           </View>
           <Text style={{ color: c.text, fontSize: fs(22), lineHeight: fs(27), fontWeight: '900', width: '84%' }}>
             Complete official documentation for{' '}
