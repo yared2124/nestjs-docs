@@ -11,6 +11,8 @@ type Ctx = {
   c: Colors;
   toggleDark: () => void;
   textSize: TextSize;
+  increaseTextSize: () => void;
+  decreaseTextSize: () => void;
   cycleTextSize: () => void;
   fs: (n: number) => number;
   bookmarks: Bookmark[];
@@ -20,7 +22,7 @@ type Ctx = {
 };
 
 const KEY = 'nestjs-docs:state:v1';
-const SCALE: Record<TextSize, number> = { Small: 0.9, Medium: 1, Large: 1.15 };
+const SCALE: Record<TextSize, number> = { Small: 0.85, Medium: 1, Large: 1.25 };
 const ORDER: TextSize[] = ['Small', 'Medium', 'Large'];
 
 const AppContext = createContext<Ctx>(null as unknown as Ctx);
@@ -63,6 +65,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       c: dark ? darkColors : lightColors,
       toggleDark: () => setDark((d) => !d),
       textSize,
+      increaseTextSize: () =>
+        setTextSize((t) => ORDER[Math.min(ORDER.indexOf(t) + 1, ORDER.length - 1)]),
+      decreaseTextSize: () =>
+        setTextSize((t) => ORDER[Math.max(ORDER.indexOf(t) - 1, 0)]),
       cycleTextSize: () => setTextSize((t) => ORDER[(ORDER.indexOf(t) + 1) % ORDER.length]),
       fs: (n: number) => Math.round(n * SCALE[textSize]),
       bookmarks,
