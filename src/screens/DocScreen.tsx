@@ -254,8 +254,9 @@ const Render = React.memo(function Render({
 export default function DocScreen({ route }: any) {
   const nav = useNavigation<any>();
   const insets = useSafeAreaInsets();
-  const { c, fs, isBookmarked, toggleBookmark, cycleTextSize } = useApp();
+  const { c, fs, textSize, increaseTextSize, decreaseTextSize, isBookmarked, toggleBookmark } = useApp();
   const flatListRef = useRef<FlatList>(null);
+  const pinchDistance = useRef<number | null>(null);
 
   // Maintain active pageId in state for instantaneous switching without screen remount
   const [pageId, setPageId] = useState<string>(route.params?.pageId || 'first-steps');
@@ -422,12 +423,89 @@ export default function DocScreen({ route }: any) {
               color={saved ? c.red : c.text}
               onPress={() => toggleBookmark(page.id)}
             />
-            <IconButton name="text" onPress={cycleTextSize} />
           </>
         }
       />
+      <View
+        style={{
+          minHeight: 44,
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'flex-end',
+          gap: 8,
+          paddingHorizontal: 16,
+          paddingBottom: 8,
+        }}
+      >
+        <Text style={{ color: c.sub, fontSize: fs(12), marginRight: 4 }}>Text size · Pinch to zoom</Text>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Decrease text size"
+          disabled={textSize === 'Small'}
+          onPress={decreaseTextSize}
+          style={{
+            width: 34,
+            height: 34,
+            borderRadius: 17,
+            alignItems: 'center',
+            justifyContent: 'center',
+            backgroundColor: c.surface,
+            opacity: textSize === 'Small' ? 0.45 : 1,
+          }}
+        >
+          <Ionicons name="remove" size={20} color={c.text} />
+        </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Increase text size"
+          disabled={textSize === 'Large'}
+          onPress={increaseTextSize}
+          style={{
+            width: 34,
+            height: 34,
+            borderRadius: 17,
+            alignItems: 'center',
+            justifyContent: 'center',
+            backgroundColor: c.surface,
+            opacity: textSize === 'Large' ? 0.45 : 1,
+          }}
+        >
+          <Ionicons name="add" size={20} color={c.text} />
+        </Pressable>
+      </View>
       <FlatList<Block>
         ref={flatListRef}
+        onTouchStart={(event) => {
+          const { touches } = event.nativeEvent;
+          if (touches.length === 2) {
+            const dx = touches[0].pageX - touches[1].pageX;
+            const dy = touches[0].pageY - touches[1].pageY;
+            pinchDistance.current = Math.hypot(dx, dy);
+          }
+        }}
+        onTouchMove={(event) => {
+          const { touches } = event.nativeEvent;
+          if (touches.length !== 2 || pinchDistance.current === null) return;
+
+          const dx = touches[0].pageX - touches[1].pageX;
+          const dy = touches[0].pageY - touches[1].pageY;
+          const distance = Math.hypot(dx, dy);
+          const scaleChange = distance / pinchDistance.current;
+
+          if (scaleChange > 1.15) {
+            increaseTextSize();
+            pinchDistance.current = distance;
+          } else if (scaleChange < 0.87) {
+            decreaseTextSize();
+            pinchDistance.current = distance;
+          }
+        }}
+        onTouchEnd={(event) => {
+          if (event.nativeEvent.touches.length < 2) pinchDistance.current = null;
+        }}
+        onTouchCancel={() => {
+          pinchDistance.current = null;
+        }}
         data={page.blocks}
         keyExtractor={(_, index) => `${page.id}-${index}`}
         contentContainerStyle={{ padding: 16, paddingBottom: 24 }}
