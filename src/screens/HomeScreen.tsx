@@ -4,7 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import { useApp } from '../context/AppContext';
 import { Header, IconButton, Logo, Row } from '../components/ui';
-import { IconName, ALL_PAGES, SECTIONS, getPage } from '../data/docs';
+import { IconName, ALL_PAGES, DOCS_METADATA, SECTIONS, getPage } from '../data/docs';
 
 const QUICK: { label: string; icon: IconName; go: [string, object] }[] = [
   { label: 'Getting Started', icon: 'rocket', go: ['Doc', { pageId: 'first-steps' }] },
@@ -40,7 +40,10 @@ export default function HomeScreen() {
             <Text style={{ color: c.red }}>NestJS</Text>
           </Text>
           <Text style={{ color: c.sub, fontSize: fs(12), lineHeight: fs(17), marginTop: 10, width: '80%' }}>
-            {SECTIONS.length} sections, full code examples, diagrams, and instant offline search.
+            {SECTIONS.length} sections, code examples, diagrams, and instant offline search.
+          </Text>
+          <Text style={{ color: c.sub, fontSize: fs(11), marginTop: 8 }}>
+            Official docs {DOCS_METADATA.sourceCommit.slice(0, 7)} · Updated {DOCS_METADATA.syncedAt.slice(0, 10)}
           </Text>
           <Pressable
             accessibilityRole="button"
