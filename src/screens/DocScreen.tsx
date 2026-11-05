@@ -265,7 +265,7 @@ const Render = React.memo(function Render({
 export default function DocScreen({ route }: any) {
   const nav = useNavigation<any>();
   const insets = useSafeAreaInsets();
-  const { c, fs, adjustTextSize, isBookmarked, toggleBookmark } = useApp();
+  const { c, fs, adjustTextSize } = useApp();
   const flatListRef = useRef<FlatList>(null);
   const pinchDistance = useRef<number | null>(null);
 
@@ -283,7 +283,6 @@ export default function DocScreen({ route }: any) {
   const idx = useMemo(() => ALL_PAGES.findIndex((p) => p.id === page.id), [page.id]);
   const prev = idx > 0 ? ALL_PAGES[idx - 1] : undefined;
   const next = idx >= 0 && idx < ALL_PAGES.length - 1 ? ALL_PAGES[idx + 1] : undefined;
-  const saved = isBookmarked(page.id);
 
   const goToPage = useCallback(
     (newId: string) => {
@@ -339,26 +338,7 @@ export default function DocScreen({ route }: any) {
 
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
-      <Header
-        left={<IconButton name="arrow-back" onPress={() => nav.goBack()} />}
-        right={
-          <>
-            <IconButton
-              name="open-outline"
-              color={c.text}
-              onPress={() => {
-                const url = `https://docs.nestjs.com${page.path || ''}`;
-                Linking.openURL(url).catch(() => {});
-              }}
-            />
-            <IconButton
-              name={saved ? 'bookmark' : 'bookmark-outline'}
-              color={saved ? c.red : c.text}
-              onPress={() => toggleBookmark(page.id)}
-            />
-          </>
-        }
-      />
+      <Header left={<IconButton name="arrow-back" onPress={() => nav.goBack()} />} />
       <FlatList<Block>
         ref={flatListRef}
         onTouchStartCapture={(event) => {
