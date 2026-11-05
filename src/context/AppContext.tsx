@@ -2,7 +2,7 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useS
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Colors, darkColors, lightColors } from '../theme';
 
-export type TextSize = 'Small' | 'Medium' | 'Large';
+export type TextSize = 'Extra Small' | 'Small' | 'Medium' | 'Large' | 'Extra Large';
 export type Bookmark = { id: string; savedAt: number };
 
 type Ctx = {
@@ -11,6 +11,7 @@ type Ctx = {
   c: Colors;
   toggleDark: () => void;
   textSize: TextSize;
+  adjustTextSize: (steps: number) => void;
   increaseTextSize: () => void;
   decreaseTextSize: () => void;
   cycleTextSize: () => void;
@@ -22,8 +23,14 @@ type Ctx = {
 };
 
 const KEY = 'nestjs-docs:state:v1';
-const SCALE: Record<TextSize, number> = { Small: 0.85, Medium: 1, Large: 1.25 };
-const ORDER: TextSize[] = ['Small', 'Medium', 'Large'];
+const SCALE: Record<TextSize, number> = {
+  'Extra Small': 0.8,
+  Small: 0.9,
+  Medium: 1,
+  Large: 1.1,
+  'Extra Large': 1.2,
+};
+const ORDER: TextSize[] = ['Extra Small', 'Small', 'Medium', 'Large', 'Extra Large'];
 
 const AppContext = createContext<Ctx>(null as unknown as Ctx);
 export const useApp = () => useContext(AppContext);
@@ -65,6 +72,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       c: dark ? darkColors : lightColors,
       toggleDark: () => setDark((d) => !d),
       textSize,
+      adjustTextSize: (steps: number) =>
+        setTextSize((t) =>
+          ORDER[Math.max(0, Math.min(ORDER.indexOf(t) + steps, ORDER.length - 1))],
+        ),
       increaseTextSize: () =>
         setTextSize((t) => ORDER[Math.min(ORDER.indexOf(t) + 1, ORDER.length - 1)]),
       decreaseTextSize: () =>
