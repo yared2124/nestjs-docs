@@ -13,6 +13,8 @@ after installation.
 
 - **A topic-based documentation library** with short explanations, checklists,
   lists, and TypeScript code samples.
+- **Official diagrams and illustrations** bundled with the documentation for
+  offline reading.
 - **Search across the bundled content**, including page titles, summaries,
   examples, and other page text.
 - **Bookmarks** to save useful pages and return to them later.
@@ -26,7 +28,8 @@ after installation.
 
 ## Documentation topics
 
-The app includes the complete official NestJS documentation across 22 sections and 148 chapters:
+The app bundles the official NestJS documentation based on the source
+repository's current navigation and chapters.
 
 | Section | Topics & Coverage |
 | --- | --- |
@@ -41,6 +44,8 @@ The app includes the complete official NestJS documentation across 22 sections a
 | Reliability | Resilience, idempotency keys, transactional outbox, durable workflows, distributed locks, health checks (Terminus) |
 | GraphQL | Quick start, resolvers, mutations, subscriptions, scalars, directives, interfaces, unions/enums, field middleware, mapped types, plugins, federation |
 | WebSockets | Gateways, exception filters, pipes, guards, interceptors, adapters |
+| MCP | Model Context Protocol server integration |
+| AI | AI integrations and related packages |
 | Microservices | Redis, MQTT, NATS, RabbitMQ, Kafka, gRPC, custom transporters, exception filters, pipes, guards, interceptors |
 | Deployment | Production deployment recommendations and environments |
 | Standalone apps | Running standalone background applications |
@@ -106,7 +111,7 @@ npm start                # Start the Expo development server
 npm run android          # Start Expo and target Android
 npm run ios              # Start Expo and target iOS
 npm run typecheck        # Run the TypeScript compiler without emitting files
-npm run docs:sync        # Re-fetch and synchronize documentation from official NestJS repo
+npm run docs:sync        # Fetch and synchronize documentation from official NestJS repo
 npx expo install --check  # Check installed packages against the Expo SDK
 ```
 
@@ -135,9 +140,12 @@ text size, and the buttons at the bottom to move between pages.
 
 ## Adding or editing documentation
 
-Documentation content and its TypeScript types live in
-[`src/data/docs.ts`](./src/data/docs.ts). The app derives its section list,
-search results, bookmarks, and reading pages from this data.
+Documentation content is generated into
+[`src/data/official-docs.json`](./src/data/official-docs.json) from the official
+NestJS documentation repository. Its source commit and sync date are stored in
+[`src/data/official-docs-meta.json`](./src/data/official-docs-meta.json) and
+shown on the Home screen. The content types and app data helpers live in
+[`src/data/docs.ts`](./src/data/docs.ts).
 
 Each section has an `id`, a title, a subtitle, an icon, and a `pages` array. Each
 page has a unique `id`, title, summary, icon, and a list of content blocks.
@@ -150,6 +158,9 @@ Supported block types are:
 | `list` | `items` | A bulleted list |
 | `check` | `items` | A checklist |
 | `code` | `code` | A code example |
+| `callout` | `text` | An informational or warning note |
+| `table` | `headers`, `rows` | A horizontally scrollable table |
+| `image` | `src`, optional `alt` | A bundled illustration or diagram |
 
 For example, add a page to the `pages` array of an appropriate section:
 
@@ -175,6 +186,11 @@ editing content or code, run:
 npm run typecheck
 ```
 
+`npm run docs:sync` requires an internet connection and fetches the latest
+navigation, chapters, and referenced images from
+[`nestjs/docs.nestjs.com`](https://github.com/nestjs/docs.nestjs.com). It
+updates the bundled JSON, local image assets, and source metadata together.
+
 ## Project structure
 
 ```text
@@ -184,10 +200,13 @@ assets/
   app-icon.png                  Launcher icon used by Android and iOS builds
   nestjs-mark.png               NestJS emblem used by the shared Logo component
   nestjs-banner.png             Banner shown in documentation reading pages
+  docs/                         Generated, offline chapter illustrations
 src/
   components/ui.tsx             Shared logo, headers, buttons, rows, and badges
   context/AppContext.tsx         Theme, text-size, and bookmark state
-  data/docs.ts                  Documentation sections, pages, and search
+  data/docs.ts                  Documentation types and search helpers
+  data/official-docs.json       Generated offline documentation
+  data/official-docs-meta.json  Source version and sync date
   navigation/RootNavigator.tsx  Tab and stack navigation
   screens/                      Home, documentation, reader, search, and settings
   theme.ts                      Shared dark and light color palettes
@@ -196,7 +215,7 @@ src/
 The root `App.tsx` provides safe-area handling and the shared app context before
 rendering the navigation tree. Screens and reusable UI components read theme,
 text-size, and bookmark state from that context. Preferences are persisted
-locally; documentation itself is bundled as TypeScript data and does not need
+locally; documentation itself is bundled as JSON data and does not need
 to be downloaded.
 
 The launcher icon is configured in `app.json` and uses `assets/app-icon.png`.
@@ -240,9 +259,10 @@ npx expo start --tunnel
 
 Changes to the interface, navigation, or app behavior should follow the
 existing React Native and Expo patterns in the project. For changes to
-documentation, update the structured content in `src/data/docs.ts` and keep
-page IDs stable where possible. Before submitting a change, run the TypeScript
-check and, for dependency changes, verify Expo package compatibility.
+documentation, update the structured content or improve the official docs sync
+script, and keep page IDs stable where possible. Before submitting a change,
+run the TypeScript check and, for dependency changes, verify Expo package
+compatibility.
 
 ## License and attribution
 
