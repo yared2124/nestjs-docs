@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { FlatList, Image, Linking, Platform, Pressable, ScrollView, Text, View } from 'react-native';
+import { Image as ExpoImage } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -7,6 +8,7 @@ import { useApp } from '../context/AppContext';
 import { Header, IconButton, PrimaryButton } from '../components/ui';
 import { CodeBlock } from '../components/CodeBlock';
 import { ALL_PAGES, Block, findPageByPath, getPage } from '../data/docs';
+import { DOC_IMAGES } from '../data/official-doc-images';
 
 interface FormattedTextProps {
   text: string;
@@ -246,6 +248,15 @@ const Render = React.memo(function Render({
       return <CalloutBlock kind={b.kind} text={b.text} onNavigate={onNavigate} />;
     case 'table':
       return <TableBlock headers={b.headers} rows={b.rows} onNavigate={onNavigate} />;
+    case 'image':
+      return (
+        <ExpoImage
+          source={DOC_IMAGES[b.src]}
+          accessibilityLabel={b.alt || 'Documentation diagram'}
+          contentFit="contain"
+          style={{ width: '100%', aspectRatio: 1.6, marginVertical: 10 }}
+        />
+      );
     case 'code':
       return <CodeBlock code={b.code} filename={b.filename} lang={b.lang} />;
   }
@@ -254,7 +265,7 @@ const Render = React.memo(function Render({
 export default function DocScreen({ route }: any) {
   const nav = useNavigation<any>();
   const insets = useSafeAreaInsets();
-  const { c, fs, textSize, increaseTextSize, decreaseTextSize, isBookmarked, toggleBookmark } = useApp();
+  const { c, fs, adjustTextSize, isBookmarked, toggleBookmark } = useApp();
   const flatListRef = useRef<FlatList>(null);
   const pinchDistance = useRef<number | null>(null);
 
@@ -326,84 +337,6 @@ export default function DocScreen({ route }: any) {
     [page.id, page.sectionTitle, page.title, page.summary, c, fs],
   );
 
-  const renderFooter = useMemo(
-    () => (
-      <View style={{ marginTop: 28, marginBottom: 20 }}>
-        {/* Official Documentation & Learn More Card */}
-        <View
-          style={{
-            backgroundColor: c.surface,
-            borderRadius: 16,
-            padding: 18,
-            borderWidth: 1,
-            borderColor: c.border,
-            gap: 12,
-          }}
-        >
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-            <Ionicons name="globe-outline" size={20} color={c.red} />
-            <Text style={{ color: c.text, fontSize: fs(16), fontWeight: '800' }}>
-              Learn More on Official NestJS Docs
-            </Text>
-          </View>
-
-          <Text style={{ color: c.sub, fontSize: fs(13), lineHeight: fs(19) }}>
-            Explore live interactive examples or read this chapter on the official website:
-          </Text>
-
-          <Pressable
-            onPress={() => Linking.openURL(`https://docs.nestjs.com${page.path || ''}`).catch(() => {})}
-            style={({ pressed }) => ({
-              flexDirection: 'row',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              backgroundColor: c.hero,
-              padding: 13,
-              borderRadius: 12,
-              borderWidth: 1,
-              borderColor: c.border,
-              opacity: pressed ? 0.8 : 1,
-            })}
-          >
-            <View style={{ flex: 1, paddingRight: 8 }}>
-              <Text style={{ color: c.text, fontWeight: '800', fontSize: fs(13) }}>
-                View "{page.title}" on docs.nestjs.com
-              </Text>
-              <Text numberOfLines={1} style={{ color: c.sub, fontSize: fs(11), marginTop: 2 }}>
-                https://docs.nestjs.com{page.path || ''}
-              </Text>
-            </View>
-            <Ionicons name="open-outline" size={17} color={c.red} />
-          </Pressable>
-
-          <Pressable
-            onPress={() => Linking.openURL('https://github.com/nestjs/nest/tree/master/sample').catch(() => {})}
-            style={({ pressed }) => ({
-              flexDirection: 'row',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              backgroundColor: c.surface2,
-              padding: 13,
-              borderRadius: 12,
-              opacity: pressed ? 0.8 : 1,
-            })}
-          >
-            <View style={{ flex: 1, paddingRight: 8 }}>
-              <Text style={{ color: c.text, fontWeight: '700', fontSize: fs(13) }}>
-                Official NestJS Code Samples
-              </Text>
-              <Text numberOfLines={1} style={{ color: c.sub, fontSize: fs(11), marginTop: 2 }}>
-                github.com/nestjs/nest/tree/master/sample
-              </Text>
-            </View>
-            <Ionicons name="logo-github" size={17} color={c.text} />
-          </Pressable>
-        </View>
-      </View>
-    ),
-    [page.path, page.title, c, fs],
-  );
-
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
       <Header
@@ -426,91 +359,51 @@ export default function DocScreen({ route }: any) {
           </>
         }
       />
-      <View
-        style={{
-          minHeight: 44,
-          flexDirection: 'row',
-          alignItems: 'center',
-          justifyContent: 'flex-end',
-          gap: 8,
-          paddingHorizontal: 16,
-          paddingBottom: 8,
-        }}
-      >
-        <Text style={{ color: c.sub, fontSize: fs(12), marginRight: 4 }}>Text size · Pinch to zoom</Text>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Decrease text size"
-          disabled={textSize === 'Small'}
-          onPress={decreaseTextSize}
-          style={{
-            width: 34,
-            height: 34,
-            borderRadius: 17,
-            alignItems: 'center',
-            justifyContent: 'center',
-            backgroundColor: c.surface,
-            opacity: textSize === 'Small' ? 0.45 : 1,
-          }}
-        >
-          <Ionicons name="remove" size={20} color={c.text} />
-        </Pressable>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Increase text size"
-          disabled={textSize === 'Large'}
-          onPress={increaseTextSize}
-          style={{
-            width: 34,
-            height: 34,
-            borderRadius: 17,
-            alignItems: 'center',
-            justifyContent: 'center',
-            backgroundColor: c.surface,
-            opacity: textSize === 'Large' ? 0.45 : 1,
-          }}
-        >
-          <Ionicons name="add" size={20} color={c.text} />
-        </Pressable>
-      </View>
       <FlatList<Block>
         ref={flatListRef}
-        onTouchStart={(event) => {
+        onTouchStartCapture={(event) => {
           const { touches } = event.nativeEvent;
           if (touches.length === 2) {
             const dx = touches[0].pageX - touches[1].pageX;
             const dy = touches[0].pageY - touches[1].pageY;
             pinchDistance.current = Math.hypot(dx, dy);
+          } else {
+            pinchDistance.current = null;
           }
         }}
-        onTouchMove={(event) => {
+        onTouchMoveCapture={(event) => {
           const { touches } = event.nativeEvent;
-          if (touches.length !== 2 || pinchDistance.current === null) return;
+          if (touches.length !== 2) return;
 
           const dx = touches[0].pageX - touches[1].pageX;
           const dy = touches[0].pageY - touches[1].pageY;
           const distance = Math.hypot(dx, dy);
+          if (pinchDistance.current === null || pinchDistance.current === 0) {
+            pinchDistance.current = distance;
+            return;
+          }
           const scaleChange = distance / pinchDistance.current;
+          const stepThreshold = 1.06;
 
-          if (scaleChange > 1.15) {
-            increaseTextSize();
-            pinchDistance.current = distance;
-          } else if (scaleChange < 0.87) {
-            decreaseTextSize();
-            pinchDistance.current = distance;
+          if (scaleChange >= stepThreshold || scaleChange <= 1 / stepThreshold) {
+            const steps = Math.max(
+              1,
+              Math.floor(Math.abs(Math.log(scaleChange) / Math.log(stepThreshold))),
+            );
+            adjustTextSize(scaleChange > 1 ? steps : -steps);
+            pinchDistance.current *= Math.pow(stepThreshold, scaleChange > 1 ? steps : -steps);
           }
         }}
-        onTouchEnd={(event) => {
-          if (event.nativeEvent.touches.length < 2) pinchDistance.current = null;
+        onTouchEndCapture={() => {
+          pinchDistance.current = null;
         }}
-        onTouchCancel={() => {
+        onTouchCancelCapture={() => {
           pinchDistance.current = null;
         }}
         data={page.blocks}
         keyExtractor={(_, index) => `${page.id}-${index}`}
         contentContainerStyle={{ padding: 16, paddingBottom: 24 }}
         ListHeaderComponent={renderHeader}
-        ListFooterComponent={renderFooter}
         renderItem={({ item }) => <Render b={item} onNavigate={goToPage} />}
         initialNumToRender={10}
         maxToRenderPerBatch={10}
