@@ -1,5 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import officialDocsData from './official-docs.json';
+import docsMetadata from './official-docs-meta.json';
 
 export type IconName = keyof typeof Ionicons.glyphMap;
 
@@ -9,6 +10,7 @@ export type Block =
   | { t: 'list'; items: string[]; ordered?: boolean }
   | { t: 'check'; items: string[] }
   | { t: 'code'; code: string; lang?: string; filename?: string }
+  | { t: 'image'; src: string; alt?: string }
   | { t: 'callout'; kind?: 'info' | 'warning' | 'tip'; text: string }
   | { t: 'table'; headers: string[]; rows: string[][] };
 
@@ -32,6 +34,7 @@ export interface Section {
 }
 
 export const SECTIONS: Section[] = officialDocsData as unknown as Section[];
+export const DOCS_METADATA = docsMetadata;
 
 export const ALL_PAGES: DocPage[] = SECTIONS.flatMap((s) => s.pages);
 
@@ -92,8 +95,9 @@ function getSearchIndex(): SearchIndexItem[] {
           textParts.push(b.text);
         } else if (b.t === 'list' || b.t === 'check') {
           textParts.push(b.items.join(' '));
-        } else if (b.t === 'code' && b.filename) {
-          textParts.push(b.filename);
+        } else if (b.t === 'table') {
+          textParts.push(b.headers.join(' '));
+          for (const row of b.rows) textParts.push(row.join(' '));
         }
       }
       return {
@@ -113,6 +117,11 @@ export function searchPages(query: string): DocPage[] {
   if (!q) return ALL_PAGES;
 
   const index = getSearchIndex();
+  const titlePrefixMatches = index
+    .filter((item) => item.titleLower.startsWith(q))
+    .map((item) => item.page);
+  if (titlePrefixMatches.length > 0) return titlePrefixMatches;
+
   const titleMatches: DocPage[] = [];
   const summaryMatches: DocPage[] = [];
   const bodyMatches: DocPage[] = [];
@@ -127,5 +136,6 @@ export function searchPages(query: string): DocPage[] {
     }
   }
 
-  return [...titleMatches, ...summaryMatches, ...bodyMatches];
+  if (titleMatches.length > 0) return titleMatches;
+  return [...summaryMatches, ...bodyMatches];
 }
