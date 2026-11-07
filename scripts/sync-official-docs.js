@@ -565,7 +565,7 @@ async function main() {
     syncedAt,
   };
   const docsPath = path.join(root, 'src/data/official-docs.json');
-  fs.writeFileSync(docsPath, JSON.stringify(sections, null, 2), 'utf8');
+  fs.writeFileSync(docsPath, JSON.stringify(sections), 'utf8');
   fs.writeFileSync(path.join(root, 'src/data/official-docs-meta.json'), `${JSON.stringify(metadata, null, 2)}\n`, 'utf8');
   fs.writeFileSync(path.join(root, 'src/data/official-doc-images.ts'), imageRegistry, 'utf8');
   const pageCount = sections.reduce((total, section) => total + section.pages.length, 0);
