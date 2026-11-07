@@ -44,6 +44,7 @@ export default function HomeScreen() {
           </Text>
           <Text style={{ color: c.sub, fontSize: fs(11), marginTop: 8 }}>
             Official docs {DOCS_METADATA.sourceCommit.slice(0, 7)} · Updated {DOCS_METADATA.syncedAt.slice(0, 10)}
+
           </Text>
           <Pressable
             accessibilityRole="button"
