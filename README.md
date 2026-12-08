@@ -13,6 +13,14 @@
 
 </div>
 
+## Download
+
+Want to try the app? Get it from Telegram:
+
+[![Download on Telegram](https://img.shields.io/badge/Download-Telegram-26A5E4?logo=telegram&logoColor=white&style=for-the-badge)](https://t.me/Techyada21/275)
+
+https://t.me/Techyada21/275
+
 ## Screenshots
 
 <div align="center">
