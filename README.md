@@ -1,4 +1,29 @@
+<div align="center">
+
+<img src="assets/nestjs-mark.png" alt="NestJS Docs logo" width="96" />
+
 # NestJS Docs
+
+**Learn. Build. Grow.** — The complete official NestJS documentation, offline on your phone.
+
+![Expo SDK 58](https://img.shields.io/badge/Expo-SDK%2058-000020?logo=expo&logoColor=white)
+![React Native](https://img.shields.io/badge/React%20Native-0.88-61DAFB?logo=react&logoColor=black)
+![TypeScript](https://img.shields.io/badge/TypeScript-6.0-3178C6?logo=typescript&logoColor=white)
+![Offline First](https://img.shields.io/badge/Offline-Ready-E0234E)
+
+</div>
+
+## Screenshots
+
+<div align="center">
+  <img src="assets/screenshots/splash.jpg" alt="Splash screen" width="230" />
+  <img src="assets/screenshots/home.jpg" alt="Home screen" width="230" />
+  <img src="assets/screenshots/documentation.jpg" alt="Documentation sections" width="230" />
+</div>
+
+<p align="center"><sub>Splash · Home · Documentation sections</sub></p>
+
+## Overview
 
 NestJS Docs is an offline-first mobile reference app for learning and looking up
 NestJS concepts. It is built with React Native and Expo and is designed for
