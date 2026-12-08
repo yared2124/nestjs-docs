@@ -6,6 +6,7 @@
 
 **Learn. Build. Grow.** — The complete official NestJS documentation, offline on your phone.
 
+[![CI](https://github.com/yared2124/nestjs-docs/actions/workflows/ci.yml/badge.svg)](https://github.com/yared2124/nestjs-docs/actions/workflows/ci.yml)
 ![Expo SDK 58](https://img.shields.io/badge/Expo-SDK%2058-000020?logo=expo&logoColor=white)
 ![React Native](https://img.shields.io/badge/React%20Native-0.88-61DAFB?logo=react&logoColor=black)
 ![TypeScript](https://img.shields.io/badge/TypeScript-6.0-3178C6?logo=typescript&logoColor=white)
@@ -19,8 +20,6 @@ Want to try the app? Get it from Telegram:
 
 [![Download on Telegram](https://img.shields.io/badge/Download-Telegram-26A5E4?logo=telegram&logoColor=white&style=for-the-badge)](https://t.me/Techyada21/275)
 
-https://t.me/Techyada21/275
-
 ## Screenshots
 
 <div align="center">
@@ -30,6 +29,15 @@ https://t.me/Techyada21/275
 </div>
 
 <p align="center"><sub>Splash · Home · Documentation sections</sub></p>
+
+<p align="center">
+  <a href="#download">Download</a> ·
+  <a href="#screenshots">Screenshots</a> ·
+  <a href="#overview">Overview</a> ·
+  <a href="#documentation-topics">Topics</a> ·
+  <a href="#getting-started">Getting started</a> ·
+  <a href="#troubleshooting">Troubleshooting</a>
+</p>
 
 ## Overview
 
